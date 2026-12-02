@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // Served under a sub-path (e.g. /aeropress). Relative asset URLs need a trailing slash.
+    (function () {
+      var p = location.pathname;
+      if (!p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) {
+        location.replace(p + '/' + location.search + location.hash);
+      }
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1c120d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AeroPress">
+  <title>AeroPress · Brew Timer</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="sign">
+      <div class="sign__eyebrow">Today's Brew</div>
+      <h1 class="sign__title">The Ultimate AeroPress</h1>
+      <div class="sign__sub">after James Hoffmann</div>
+      <div class="sign__tools">
+        <button class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="Toggle sound" title="Sound">
+          <span class="icon-on">🔔</span><span class="icon-off">🔕</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Recipe chalkboard -->
+    <section class="board" id="board" aria-label="Recipe">
+      <div class="board__grid">
+        <div class="stat"><div class="stat__val" id="doseVal">11<small>g</small></div><div class="stat__lbl">coffee</div></div>
+        <div class="stat"><div class="stat__val" id="waterVal">200<small>g</small></div><div class="stat__lbl">water</div></div>
+        <div class="stat"><div class="stat__val">~99<small>°C</small></div><div class="stat__lbl">just off boil</div></div>
+        <div class="stat"><div class="stat__val">3:00</div><div class="stat__lbl">total</div></div>
+      </div>
+      <details class="prep" id="prep">
+        <summary>Before you start <span class="prep__count" id="prepCount"></span></summary>
+        <ul class="checklist" id="checklist"></ul>
+      </details>
+    </section>
+
+    <!-- Timer face -->
+    <main class="timer" id="timer" data-state="idle">
+      <div class="dial">
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <g id="ringTrack"></g>
+          <g id="ringFill"></g>
+          <g id="ringTicks"></g>
+          <circle id="ringDot" r="5.5" cx="100" cy="10"></circle>
+        </svg>
+        <div class="dial__center">
+          <div class="dial__step" id="stepName">Ready</div>
+          <div class="dial__big" id="bigTime">3:00</div>
+          <div class="dial__small" id="smallTime">tap start when your kettle's ready</div>
+        </div>
+        <div class="steam" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="cue" id="cue" aria-live="polite">
+        <div class="cue__do" id="cueDo">Grounds in, scale tared, kettle hot.</div>
+        <div class="cue__next" id="cueNext">First up: pour 200 g</div>
+      </div>
+
+      <ol class="steps" id="steps"></ol>
+    </main>
+
+    <footer class="controls">
+      <button class="btn btn--ghost" id="resetBtn" aria-label="Reset">Reset</button>
+      <button class="btn btn--primary" id="mainBtn">Start brew</button>
+    </footer>
+
+    <div class="countdown" id="countdown" hidden>
+      <div class="countdown__lbl">Get your kettle ready</div>
+      <div class="countdown__num" id="countdownNum">3</div>
+      <div class="countdown__hint">tap to skip</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
