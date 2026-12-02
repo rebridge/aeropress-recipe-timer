@@ -34,33 +34,27 @@ AeroPress the standard way up (not inverted), on your mug.
 
 ## Hosting at `/aeropress` behind Tailscale serve
 
-Every asset URL is relative, so the app works under any sub-path. You don't need a separate port.
-
-### Option A — let Tailscale serve the files (simplest)
+The app runs in a small, non-root nginx container. It is published on `127.0.0.1:8787` only, so Tailscale is the only way in.
+Every asset URL is relative, and the container serves the app at both `/` and `/aeropress/`.
+That means it works whether or not the proxy strips the prefix.
 
 ```bash
-sudo git clone https://github.com/rebridge/aeropress-recipe-timer.git /opt/aeropress-recipe-timer
-sudo tailscale serve --bg --set-path /aeropress /opt/aeropress-recipe-timer/public
+git clone https://github.com/rebridge/aeropress-recipe-timer.git
+cd aeropress-recipe-timer
+docker compose up -d --build
+sudo tailscale serve --bg --set-path /aeropress http://127.0.0.1:8787
 tailscale serve status
 ```
 
 Then open `https://<your-machine>.<tailnet>.ts.net/aeropress/` on your phone.
-To update later, run `git pull`. No restart is needed.
 
-### Option B — proxy to a tiny local server
+- **Update:** `git pull && docker compose up -d --build`
+- **Health check:** `curl http://127.0.0.1:8787/healthz` (Docker also reports it in `docker ps`)
+- **Change the port:** edit the `127.0.0.1:8787` line in `compose.yaml` and the `tailscale serve` target to match
+- **Remove:** `sudo tailscale serve --set-path /aeropress off && docker compose down`
 
-Use this if you'd rather keep it next to other services:
-
-```bash
-sudo cp deploy/aeropress.service /etc/systemd/system/   # edit WorkingDirectory first
-sudo systemctl enable --now aeropress
-sudo tailscale serve --bg --set-path /aeropress http://127.0.0.1:8787
-```
-
-`tailscale serve` strips the `/aeropress` prefix before it proxies, so the backend serves `public/` at its root.
-Any static server works (nginx, Caddy, `python3 -m http.server`).
-
-To remove it: `sudo tailscale serve --set-path /aeropress off`.
+The container runs read-only with all Linux capabilities dropped. The web server config is `docker/nginx.conf`.
+It doesn't cache `index.html` and `sw.js`, so phones pick up new versions right away.
 
 ### Add to home screen
 
@@ -72,7 +66,7 @@ It opens full-screen like an app.
 ## Local development
 
 ```bash
-python3 -m http.server 8000 -d public   # http://localhost:8000
+python3 -m http.server 8000 -d public   # http://localhost:8000, no Docker needed
 ```
 
 The recipe is a data table at the top of `public/app.js` (`RECIPE`). Edit the step times and text there to tweak it or add your own.
