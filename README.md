@@ -73,5 +73,10 @@ The recipe is a data table at the top of `public/app.js` (`RECIPE`). Edit the st
 If you change files and want installed copies to refresh right away, bump `CACHE` in `public/sw.js`.
 The service worker fetches from the network first, so normal reloads already pick up changes.
 
+## Hardware edition (in progress)
+
+A physical version of this timer (Raspberry Pi Pico, small OLED screen, knob, and buzzer) is being planned in [`hardware/`](hardware/README.md).
+
 ---
+
 _Claude was used in the writing of this README and app._
