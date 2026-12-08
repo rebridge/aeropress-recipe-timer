@@ -49,7 +49,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 |---|---|---|
 | ⬜ | Learn to **solder** on a cheap practice kit first | Soldering technique, flux, inspecting joints |
 | ⬜ | Move the circuit onto a **protoboard** | Planning a layout, soldering a real circuit |
-| ⬜ | Mount it in a **project box**: drill holes for the knob, USB, and buzzer | Mechanical layout, fitting things together |
+| ⬜ | Mount it in a **project box**: drill holes for the knob, USB, and buzzer (options in [PARTS.md](PARTS.md#enclosure-v2)) | Mechanical layout, fitting things together |
 | ⬜ | Optional: **round GC9A01 color display** | SPI (faster than I2C, more wires), color graphics, memory limits |
 
 ## Phase 5 — Go deeper (optional, the "ECE" path)
