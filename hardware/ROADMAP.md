@@ -47,7 +47,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | # | Milestone | You'll learn |
 |---|---|---|
-| ⬜ | Learn to **solder** on a cheap practice kit first | Soldering technique, flux, inspecting joints |
+| ⬜ | Learn to **solder** on a cheap practice kit first (tools in [PARTS.md](PARTS.md#v2-soldering)) | Soldering technique, flux, inspecting joints |
 | ⬜ | Move the circuit onto a **protoboard** | Planning a layout, soldering a real circuit |
 | ⬜ | Mount it in a **project box**: drill holes for the knob, USB, and buzzer (options in [PARTS.md](PARTS.md#enclosure-v2)) | Mechanical layout, fitting things together |
 | ⬜ | Optional: **round GC9A01 color display** | SPI (faster than I2C, more wires), color graphics, memory limits |
@@ -58,7 +58,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
   startup time, and how much the MicroPython runtime was handling for you.
 - ⬜ **Design a custom PCB** in KiCad: schematic → board layout → order from JLCPCB
 - ⬜ Learn to use a **multimeter**, maybe a cheap logic analyzer (~$10) to actually
-  *see* I2C and PWM signals
+  *see* I2C and PWM signals (see [PARTS.md](PARTS.md#later-seeing-the-signals-phase-5))
 
 ## Notes / log
 

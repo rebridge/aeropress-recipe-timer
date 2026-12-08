@@ -1,8 +1,9 @@
 # Parts List — v1 (breadboard)
 
 Target: ~$25–30, which leaves room for spares inside the $40 budget. See
-[Where to buy](#where-to-buy) for specific shops. Expect to ruin a part or two while
-learning, so spares are worth it.
+[Where to buy](#where-to-buy) for specific shops, and [Tools](#tools) for what you
+need at each stage (nothing for v1). Expect to ruin a part or two while learning, so
+spares are worth it.
 
 ## Core parts
 
@@ -117,13 +118,13 @@ learn a bit of mechanical layout.
 | Item | Approx. | Where |
 |---|---|---|
 | Hammond 1591XXCBK (or generic 120 × 70 × 40 mm ABS box) | $6–10 | Digi-Key, Mouser, Newark, Amazon |
-| Step drill bit (or a small set) | $10–20 | Hardware store, Amazon |
-| Hand nibbler tool | ~$10 | Amazon |
-| Needle file set | ~$10 | Hardware store |
 | M2 / M2.5 nylon standoff + screw kit | ~$10 | Amazon |
 | Knob for a 6 mm D-shaft (nicer than the stock cap) | $2–6 | Amazon, Adafruit, Digi-Key |
 | Adafruit Perma-Proto protoboard | ~$5 | Adafruit |
 | 22 AWG solid-core hookup wire kit | $10–15 | Adafruit, SparkFun, Amazon |
+
+The drill bits, nibbler, files and other cutting tools are in
+[Tools → Enclosure](#v2-enclosure-option-a).
 
 ### Option B: custom 3D print, ordered online (no printer needed)
 
@@ -182,12 +183,91 @@ good ECE practice.
 **Suggested path:** Option A for v2, because you can have it done in an evening.
 Move to Option B when you want it to look like a finished product.
 
+## Tools
+
+**v1 needs no tools.** The Pico's headers come soldered and everything plugs into
+the breadboard. Tools come in at v2, when you solder and build the case. They aren't
+part of the $40 parts budget, but you keep them for every project after this one.
+Prices were checked in December 2026 and change often. **Bold** items are the ones
+you really need at that stage.
+
+**Outside the US:** the shops in [Where to buy](#where-to-buy) (The Pi Hut, Pimoroni,
+Core Electronics and others) carry most of the electronics tools. Any hardware store
+has the drilling tools.
+
+### v1: breadboard (optional, but handy from day one)
+
+| Tool | Suggested | Approx. | Where | Why |
+|---|---|---|---|---|
+| Multimeter | AstroAI AM33D (budget), Klein MM400 (sturdier) | $15–50 | Amazon, Home Depot, Lowe's, Micro Center | Check the 3.3 V rail, and use the **continuity beep** to find a broken jumper wire. Make sure it has the beep. |
+| Flush cutters | Hakko CHP-170 | ~$6–8 | Adafruit, iFixit, Digi-Key, Amazon | Trims wire and component legs flush. Cheap, and the standard pick. |
+
+### v2: soldering
+
+| Tool | Suggested | Approx. | Where | Notes |
+|---|---|---|---|---|
+| **Soldering iron** | **Pinecil V2** | ~$26 from Pine64, up to ~$38 elsewhere | [Pine64 store](https://pine64.com/), Ameridroid, Amazon | Temperature-controlled, powered over USB-C. Pine64 says it has **no authorized AliExpress sellers**. SparkFun's "Pinecil kit" adds a stand and cable for a much higher price. |
+| **USB-C PD power supply** | 65 W USB-C **PD** charger | $0–30 | Anywhere | Not included with the Pinecil. A USB-C laptop charger you already own may work. It must support **PD**: Pine64 recommends 65 W (20 V, 3.25 A), and QC-only phone chargers often won't work. |
+| **Iron stand + brass tip cleaner** | Any stand with a brass-wool cup | $8–15 | Amazon, Adafruit | A safe place to put down a 350 °C iron. |
+| **Solder** | 0.8 mm (0.031") rosin-core. **63/37 leaded** (e.g. Kester 44) is easiest to learn with; lead-free (SAC305) works too but needs more heat. | $10–25 | Adafruit, SparkFun, Digi-Key, Amazon | A small spool lasts years. Wash your hands after handling leaded solder, and don't eat at the bench. |
+| **Flux pen** | Chip Quik no-clean, or MG Chemicals / Kester | $8–12 | Adafruit, Digi-Key, Amazon | Helps solder flow. Fixes most blobby joints. |
+| **Solder wick** (desoldering braid) | 2–2.5 mm wide | $5–8 | Adafruit, SparkFun, Amazon | For undoing mistakes. A solder sucker (~$5) is a good companion. |
+| **Wire strippers for thin wire** | Klein 11057 (20–30 AWG) | ~$21–28 | Home Depot, Micro Center, Digi-Key, Zoro | Electrician's strippers usually stop at 18 AWG and can't strip 22 AWG hookup wire. Cheaper self-adjusting strippers on Amazon also work. |
+| **Safety glasses** | Any | $5–10 | Hardware store | Clipped legs fly, and hot solder can spit. |
+| Helping hands / PCB holder | Alligator-clip arms or a small PCB vise | $10–20 | Adafruit, SparkFun, Amazon | Holds the board so both hands are free. |
+| Fume control | A small fan blowing the smoke away, or an open window | $0–30 | — | Flux smoke irritates your eyes and lungs. A carbon-filter fume extractor is a nice upgrade. |
+| Silicone work mat | Any | $10–15 | Amazon | Heat-proof, and protects the table. |
+| Practice kit | SparkFun Basic Flashlight Soldering Kit (KIT-14877), or any cheap "soldering practice kit" | ~$6 | SparkFun, Amazon | [ROADMAP.md](ROADMAP.md) has you practise before soldering the real build. Bring your own iron and solder. |
+
+### v2: enclosure (Option A)
+
+For drilling and cutting the [project box](#option-a-off-the-shelf-box--drill-recommended-for-v2).
+Options B and C need only a computer (the design software is free) and the calipers.
+
+| Tool | Approx. | Where | Notes |
+|---|---|---|---|
+| **Drill** (any cordless) | Borrow one, or $40+ | Hardware store | Run it slowly: ABS melts if the bit spins too fast. |
+| **Step drill bit** | $10–20 | Home Depot, Lowe's, Ace, Harbor Freight, Amazon | Pick one with a step at **7 mm or 9/32"** for the encoder hole. |
+| **Small twist drill bits**, 2.5 mm (3/32") | $5–10 | Hardware store | Buzzer grille, pilot holes, and the corner holes for the screen window. |
+| **Hand nibbler** | $10–20 | Amazon ("sheet metal nibbler"), TEquipment (Eclipse 900-215) | Cuts the screen window. Needs a ~10 mm starting hole, which fits inside the 31 × 17 mm window. Most are rated for **plastic up to about 2 mm**, so check against your lid. For a thicker lid, drill a row of small holes and file between them. |
+| **Needle file set** | ~$10 | Hardware store, Harbor Freight, Amazon | Squares up the screen window. |
+| **Digital calipers** | $15–25 | Amazon, Harbor Freight | Measure your OLED's glass and mounting holes before you drill. Useful on every project after this. |
+| Center punch (or a nail) | $5–10 | Hardware store | Stops the bit wandering. |
+| Hobby knife (X-Acto style) | $5–8 | Craft store, Amazon | Cleans up burrs on the cut edges. |
+| 2 small clamps + scrap wood | ~$10 | Hardware store | Hold the lid flat while drilling. |
+| Precision screwdriver set | $10–25 | iFixit, Micro Center, Amazon | For the M2 / M2.5 standoff screws. |
+| Small pliers or adjustable wrench | $5–10 | Hardware store | Tightens the encoder's nut. |
+| Hot glue gun | ~$10 | Craft store, Amazon | Quick mounting for the OLED and loose wires. |
+
+### Later: seeing the signals (Phase 5)
+
+| Tool | Approx. | Where | Notes |
+|---|---|---|---|
+| USB logic analyzer, 24 MHz 8-channel | $10–20 generic; $26.95 SparkFun (TOL-18627) | Amazon (generic), SparkFun · UK: The Pi Hut · AU: Core Electronics | Works with the free **PulseView** (sigrok) software, which decodes I2C, so you can watch the Pico talk to the OLED. SparkFun has a [setup tutorial](https://learn.sparkfun.com/tutorials/using-the-usb-logic-analyzer-with-sigrok-pulseview/introduction). |
+| KiCad | Free | [kicad.org](https://www.kicad.org/) | Designing the custom PCB. |
+
+### Tool budget by stage
+
+| Stage | Approx. | Notes |
+|---|---|---|
+| v1 (breadboard) | $0 | ~$20–55 more for the optional multimeter and flush cutters |
+| v2 soldering (bold items) | ~$85–130 | Less if you already own a USB-C PD laptop charger |
+| v2 enclosure, Option A (bold items) | ~$55–90 | If you can borrow a drill |
+| Phase 5 | ~$10–30 | Logic analyzer |
+
+**Ways to spend less:**
+- Many **libraries and makerspaces** have soldering stations, drills and 3D printers
+  you can use for free or a small fee.
+- Harbor Freight is fine for clamps, files and calipers.
+- Adafruit, SparkFun and Digi-Key each carry nearly the whole soldering list, so one
+  order covers it.
+
 ## Later (v2, not in the v1 budget)
 
 | Part | Approx. | Why |
 |---|---|---|
 | **1.28" round TFT, GC9A01** (240×240, SPI) | $8–12 | Round color screen, like the web app's dial |
-| Soldering iron (**Pinecil** is a great one) + solder + flux | $30–40 | For a permanent build |
+| Soldering iron (**Pinecil** is a great one) + solder, flux and the other soldering tools | ~$85–130 | For a permanent build. See [Tools](#v2-soldering) |
 | Protoboard / perfboard ("Adafruit Perma-Proto" is breadboard-shaped, which makes moving the circuit over easy) | $5 | Permanent version of the breadboard |
 | Project box + tools to cut it | $15–40 | See [Enclosure (v2)](#enclosure-v2) |
 | Custom PCB via KiCad (free) + JLCPCB / PCBWay | ~$5–15 for 5 boards | The real ECE path: design your own board |
