@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pico timer build plan</title>
+<meta name="claude:search" content="An interactive, step-by-step build plan for phase 1 of a Raspberry Pi Pico 2 W coffee brew timer on a breadboard. You tick off each wire and step as you go: blink the LED, add a button, a passive buzzer, an I2C OLED screen and a rotary encoder, with MicroPython code for each. Every milestone has a drawn breadboard diagram showing which jumper goes where, plus copyable code and a troubleshooting table. Like an electronics kit manual or a maker workshop worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday workshop manual: calm, exact, encouraging
+   IDEA a kit instruction sheet printed on solder-mask green, with each milestone's breadboard drawn as it should look
+   PICTURE the breadboard itself, per milestone: new jumpers bright, earlier ones faded, modules drawn as the real boards
+   COLOUR PCB green band, white paper, gold pad accent for progress, jumper red for 5 V warnings
+   TYPE Barlow Semi Condensed (silkscreen-like) for headings, Barlow for text, JetBrains Mono for code
+   LAYOUT green header with progress; chip row; each milestone: diagram left, wire checklist right, steps below; stacks under 980px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1311);--ink:light-dark(#14201a,#e4ece7);--mute:light-dark(#4d5c54,#9fb0a7);--line:light-dark(#d8e0db,#27322d);--soft:light-dark(#f1f6f3,#151d19);--pcb:light-dark(#0f5a38,#0b3d27);--pcb2:light-dark(#0b4a2d,#082e1d);--gold:#d6a32e;--red:light-dark(#c62d22,#ff6b5e);--link:light-dark(#0f6b43,#7fd6a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+a{color:var(--link)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+p code,li code,td code{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--pcb);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:28px 48px;align-items:end}
+.top h1{font-size:clamp(32px,4.4vw,50px)}
+.top p{margin:12px 0 0;max-width:60ch;color:#d7eadf;font-size:17px}
+.meter{background:var(--pcb2);border:1px solid #ffffff22;border-radius:12px;padding:18px 20px}
+.big{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:clamp(40px,6vw,60px);line-height:1;white-space:nowrap}
+.big small{font-size:.45em;font-weight:600;color:#bfe0cd}
+.bar{height:10px;background:#ffffff22;border-radius:6px;margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:6px;transition:width .4s}
+.next{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.next button{font:600 15px Barlow,sans-serif;background:var(--gold);color:#1b1404;border:0;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+.next button:focus-visible,.chip:focus-visible,.copy:focus-visible,summary:focus-visible,.ck:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.next span{font-size:14px;color:#d7eadf}
+#sync{font-size:13px;color:#bfe0cd;margin-top:10px}
+nav{background:var(--soft);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav .scroll{display:flex;gap:8px;max-width:1240px;margin:0 auto}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.chip{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.chip em{font-style:normal;font-weight:500;color:var(--mute);font-size:13px}
+.chip.full{border-color:var(--link)}
+.pad{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1b1404;font:700 15px "Barlow Semi Condensed",sans-serif;box-shadow:inset 0 0 0 4px #f3d27f}
+.stage{border-bottom:1px solid var(--line)}
+.stage:nth-child(even){background:var(--soft)}
+.shead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+.shead .t{display:flex;gap:14px;align-items:center}
+.shead .pad{width:46px;height:46px;font-size:22px;box-shadow:inset 0 0 0 6px #f3d27f}
+.shead h2{font-size:clamp(28px,3.4vw,40px)}
+.shead p{margin:4px 0 0;color:var(--mute)}
+.count{font:600 15px Barlow,sans-serif;color:var(--mute);white-space:nowrap;padding-top:8px}
+.count.full{color:var(--link)}
+.wiring{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr);gap:20px;margin-bottom:26px;align-items:start}
+@media(max-width:980px){.wiring{grid-template-columns:minmax(0,1fr)}}
+.fig{margin:0;background:light-dark(#e9efe9,#0a0f0d);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.scroll{overflow-x:auto}
+.board{display:block;width:100%;min-width:640px;height:auto}
+.fig figcaption{padding:10px 14px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.w{transition:opacity .2s}
+.w.old{opacity:.42}
+svg.hl .w{opacity:.15}
+svg.hl .w.on{opacity:1}
+.wires{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 0}
+.wires h3{font-size:19px;padding:10px 16px 6px}
+.wires p{margin:0 16px 8px;font-size:14px;color:var(--mute)}
+.wl{list-style:none;margin:0;padding:0}
+.wl li{border-top:1px solid var(--line)}
+.wl label{display:grid;grid-template-columns:28px 14px minmax(0,1fr);gap:10px;align-items:center;padding:9px 16px;cursor:pointer;min-height:48px}
+.sw{width:14px;height:30px;border-radius:4px;border:1px solid #0005}
+.wl b{display:block;font-weight:600;line-height:1.25}
+.wl small{display:block;color:var(--mute);font-size:13px}
+.ck{appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--mute);border-radius:6px;background:var(--bg);cursor:pointer;display:grid;place-items:center}
+.ck:checked{background:var(--link);border-color:var(--link)}
+.ck:checked::after{content:"";width:11px;height:6px;border:solid var(--bg);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px 16px 12px}
+.step>.ck{margin:2px 0 0 6px}
+.step h3{font-size:21px;font-weight:600;padding-top:1px}
+.step.done h3{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1.5px}
+.step .body{grid-column:2;max-width:78ch}
+.step .body p{margin:8px 0}
+.step .body ul{margin:6px 0;padding-left:20px}
+.warn{border-left:4px solid var(--red);padding:6px 12px;background:color-mix(in srgb,var(--red) 8%,transparent);border-radius:0 8px 8px 0}
+.code{margin:12px 0;border-radius:10px;overflow:hidden;background:#0d1512;border:1px solid #23312a}
+.code header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 6px 6px 14px;background:#16231d;color:#cfe3d7;font-size:14px}
+.code header b{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:13.5px}
+.where{font-size:12.5px;border-radius:999px;padding:2px 9px;background:#2a3a33;color:#bfe0cd;white-space:nowrap}
+.where.pico{background:#5a4513;color:#f7dc95}
+.copy{margin-left:auto;font:600 14px Barlow,sans-serif;background:#25362e;color:#e8f3ec;border:1px solid #3b5246;border-radius:7px;min-height:36px;padding:4px 12px;cursor:pointer}
+.code pre code{font-variant-ligatures:none;background:none;border:0;padding:0;font-size:inherit;color:inherit;overflow-wrap:normal}
+.code pre{margin:0;padding:14px 16px;color:#e3efe8;line-height:1.5}
+.code .c{color:#7fa18f}
+details.ref{margin:10px 0;border:1px dashed var(--line);border-radius:10px;padding:0 12px}
+details.ref summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--link)}
+.your{background:color-mix(in srgb,var(--gold) 14%,transparent);border-radius:8px;padding:8px 12px}
+.donewhen{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;margin-top:18px;padding:16px 18px 16px 12px;border-radius:12px;background:var(--pcb);color:#fff;cursor:pointer}
+.donewhen .ck{margin-left:6px;border-color:#cfe6d9;background:transparent}
+.donewhen .ck:checked{background:var(--gold);border-color:var(--gold)}
+.donewhen .ck:checked::after{border-color:#1b1404}
+.donewhen b{font:700 19px "Barlow Semi Condensed",sans-serif;display:block}
+details.trouble{margin-top:12px}
+details.trouble summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--link)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.ref-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){.top .wrap,.ref-grid{grid-template-columns:minmax(0,1fr)}}
+.ref-grid h2{font-size:30px;margin-bottom:12px}
+.files{list-style:none;padding:0;margin:0}
+.files li{padding:8px 0;border-bottom:1px solid var(--line)}
+.files code{font-weight:600}
+.files span{display:block;color:var(--mute);font-size:14px}
+.nw{white-space:nowrap}
+footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){.bar i,.w{transition:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mute);flex:none;max-width:40%}.step{padding:14px 12px 14px 6px}.code pre{padding:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Phase 1: wire up the timer, one part at a time</h1>
+      <p>Five milestones on the breadboard. Each one adds a few wires and a short MicroPython script that proves they work. Tick off each wire and step as you go. Start with the first section while the Pico is on its way.</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div class="big"><span id="nDone">0</span><small> / <span id="nAll">0</span> done</small></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="next"><button id="nextBtn" type="button">Go to next step</button><span id="nextName"></span></div>
+      <div id="sync">Progress is saved in this browser.</div>
+    </div>
+  </div>
+</header>
+<nav aria-label="Milestones"><div class="scroll" id="chips"></div></nav>
+<main id="stages"></main>
+<section class="band" id="reference">
+  <div class="wrap ref-grid">
+    <div>
+      <h2>Pin map</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Function</th><th>Code</th><th>Pico pin</th><th>Jumper goes in</th></tr></thead>
+        <tbody>
+          <tr><td>3.3 V out</td><td>—</td><td>36 · 3V3(OUT)</td><td>j5 → top + rail</td></tr>
+          <tr><td>Ground</td><td>—</td><td>38 · GND</td><td>j3 → top − rail</td></tr>
+          <tr><td>OLED SDA</td><td><code>Pin(4)</code></td><td>6 · GP4</td><td>a6</td></tr>
+          <tr><td>OLED SCL</td><td><code>Pin(5)</code></td><td>7 · GP5</td><td>a7</td></tr>
+          <tr><td>Encoder CLK</td><td><code>Pin(10)</code></td><td>14 · GP10</td><td>a14</td></tr>
+          <tr><td>Encoder DT</td><td><code>Pin(11)</code></td><td>15 · GP11</td><td>a15</td></tr>
+          <tr><td>Encoder SW</td><td><code>Pin(12)</code></td><td>16 · GP12</td><td>a16</td></tr>
+          <tr><td>Buzzer</td><td><code>Pin(15)</code></td><td>20 · GP15</td><td>a20</td></tr>
+          <tr><td>Onboard LED</td><td><code>Pin("LED")</code></td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+      <p style="color:var(--mute);font-size:14px">With the Pico in rows 1–20 and its USB end hanging off row 1, physical pin <i>n</i> on the GP side sits in row <i>n</i>. On the other side, pin <i>n</i> sits in row 41 − <i>n</i>. Official pinout: <a href="https://pico.raspberrypi.com/pico-2-pinout">pico.raspberrypi.com/pico-2-pinout</a>.</p>
+    </div>
+    <div>
+      <h2>Files on the Pico</h2>
+      <ul class="files">
+        <li><code>lib/sh1106.py</code> or <code>lib/ssd1306.py</code><span>Display driver, copied in milestone 4</span></li>
+        <li><code>inputs.py</code><span>Button (milestone 2) and Encoder (milestone 5)</span></li>
+        <li><code>sound.py</code><span>Non-blocking beeps and tunes (milestone 3)</span></li>
+        <li><code>display.py</code><span>Picks your OLED driver, draws big digits (milestone 4)</span></li>
+        <li><code>main.py</code><span>Runs at power-up: blink first, the knob demo by the end</span></li>
+      </ul>
+      <p style="color:var(--mute);font-size:14px">Test scripts like <code>bounce.py</code> stay on your computer in <code>firmware/experiments/</code>, and you run them with Thonny's Run button (F5).</p>
+    </div>
+  </div>
+</section>
+<footer>Phase 1 of the hardware roadmap (ROADMAP.md, milestones 1–5). Wiring matches BUILD-PLAN.md. Phase 2 (the brew timer itself) comes next.</footer>
+
+<script>
+{
+/* ---------- Content ---------- */
+const WIRES = [
+  {id:'r1',s:2,c:'#d7322b',a:['j',5],b:['T+',6],from:'Pico 3V3(OUT)',to:'top + rail',sub:'M-M · j5 → + rail · pin 36'},
+  {id:'r2',s:2,c:'#2a2a2a',a:['j',3],b:['T-',2],from:'Pico GND',to:'top − rail',sub:'M-M · j3 → − rail · pin 38'},
+  {id:'r3',s:2,c:'#d7322b',a:['T+',28],b:['B+',28],from:'Top + rail',to:'bottom + rail',sub:'M-M bridge at row 28'},
+  {id:'r4',s:2,c:'#2a2a2a',a:['T-',30],b:['B-',30],from:'Top − rail',to:'bottom − rail',sub:'M-M bridge at row 30'},
+  {id:'b1',s:2,c:'#2a2a2a',m:'enc',p:4,b:['B-',19],from:'Encoder GND',to:'bottom − rail',sub:'M-F'},
+  {id:'b2',s:2,c:'#d7322b',m:'enc',p:3,b:['B+',18],from:'Encoder +',to:'bottom + rail',sub:'M-F · 3.3 V, never 5 V'},
+  {id:'b3',s:2,c:'#f08a24',m:'enc',p:2,b:['a',16],from:'Encoder SW',to:'a16',sub:'M-F · GP12 · pin 16'},
+  {id:'z1',s:3,c:'#2a2a2a',m:'buz',p:2,b:['B-',24],from:'Buzzer −',to:'bottom − rail',sub:'M-F'},
+  {id:'z2',s:3,c:'#d7322b',m:'buz',p:1,b:['B+',23],from:'Buzzer + (middle pin)',to:'bottom + rail',sub:'M-F'},
+  {id:'z3',s:3,c:'#9a6532',m:'buz',p:0,b:['a',20],from:'Buzzer S (signal)',to:'a20',sub:'M-F · GP15 · pin 20'},
+  {id:'o1',s:4,c:'#2a2a2a',m:'oled',p:0,b:['B-',3],from:'OLED GND',to:'bottom − rail',sub:'M-F'},
+  {id:'o2',s:4,c:'#d7322b',m:'oled',p:1,b:['B+',4],from:'OLED VCC',to:'bottom + rail',sub:'M-F'},
+  {id:'o3',s:4,c:'#e9c51a',m:'oled',p:2,b:['a',7],from:'OLED SCL',to:'a7',sub:'M-F · GP5 · pin 7'},
+  {id:'o4',s:4,c:'#2f6fd6',m:'oled',p:3,b:['a',6],from:'OLED SDA',to:'a6',sub:'M-F · GP4 · pin 6'},
+  {id:'k1',s:5,c:'#2e9e4f',m:'enc',p:0,b:['a',14],from:'Encoder CLK',to:'a14',sub:'M-F · GP10 · pin 14'},
+  {id:'k2',s:5,c:'#8a4fd1',m:'enc',p:1,b:['a',15],from:'Encoder DT',to:'a15',sub:'M-F · GP11 · pin 15'}
+];
+
+const C = {
+blinkMain:`<span class="c"># main.py: runs every time the Pico powers up</span>
+from machine import Pin
+import time
+
+led = Pin("LED", Pin.OUT)
+
+while True:
+    led.toggle()
+    time.sleep(0.5)   <span class="c"># on 0.5 s, off 0.5 s = one blink per second</span>`,
+uname:`import os
+os.uname().machine
+<span class="c"># expect: 'Raspberry Pi Pico 2 W with RP2350'</span>`,
+ledRepl:`from machine import Pin
+led = Pin("LED", Pin.OUT)
+led.on()
+led.off()`,
+readBtn:`from machine import Pin
+btn = Pin(12, Pin.IN, Pin.PULL_UP)
+btn.value()   <span class="c"># 1 while released</span>
+btn.value()   <span class="c"># run again while holding the knob down: 0</span>`,
+bounce:`<span class="c"># bounce.py: counts every change it sees, with no debouncing</span>
+from machine import Pin
+
+btn = Pin(12, Pin.IN, Pin.PULL_UP)
+last = btn.value()
+presses = 0
+
+while True:
+    v = btn.value()
+    if v != last:
+        last = v
+        if v == 0:            <span class="c"># went low = pressed</span>
+            presses += 1
+            print("press", presses)`,
+inputsBtn:`<span class="c"># inputs.py: buttons and (later) the encoder</span>
+from machine import Pin
+import time
+
+class Button:
+    def __init__(self, pin, debounce_ms=30):
+        self.pin = Pin(pin, Pin.IN, Pin.PULL_UP)
+        self.debounce = debounce_ms
+        self.stable = self.pin.value()   <span class="c"># last trusted reading</span>
+        self.raw = self.stable           <span class="c"># last raw reading</span>
+        self.changed = time.ticks_ms()   <span class="c"># when raw last changed</span>
+
+    def pressed(self):
+        """True exactly once per press. Call it every loop."""
+        now = time.ticks_ms()
+        v = self.pin.value()
+        if v != self.raw:                <span class="c"># still bouncing: restart the clock</span>
+            self.raw = v
+            self.changed = now
+            return False
+        if v != self.stable and time.ticks_diff(now, self.changed) >= self.debounce:
+            self.stable = v              <span class="c"># held still long enough: accept it</span>
+            return v == 0                <span class="c"># active-low: 0 means pressed</span>
+        return False`,
+btnTest:`<span class="c"># button_test.py</span>
+from machine import Pin
+from inputs import Button
+import time
+
+led = Pin("LED", Pin.OUT)
+btn = Button(12)
+
+while True:
+    if btn.pressed():
+        led.toggle()
+    time.sleep_ms(1)`,
+toneRepl:`from machine import Pin, PWM
+b = PWM(Pin(15))
+b.freq(880)          <span class="c"># A5</span>
+b.duty_u16(32768)    <span class="c"># 50% duty: on, loudest</span>
+b.freq(2700)         <span class="c"># most piezos are loudest around 2–4 kHz</span>
+b.duty_u16(3000)     <span class="c"># shorter pulses: quieter</span>
+b.duty_u16(0)        <span class="c"># off</span>`,
+sound:`<span class="c"># sound.py: beeps and tunes that never block the main loop</span>
+from machine import Pin, PWM
+import time
+
+QUIET = 0       <span class="c"># 65535 if your module says "low level trigger"</span>
+LOUD = 32768    <span class="c"># 50% duty is loudest for a piezo</span>
+
+class Sound:
+    def __init__(self, pin=15):
+        self.pwm = PWM(Pin(pin))
+        self.pwm.duty_u16(QUIET)
+        self.queue = []     <span class="c"># (freq_hz, ms) pairs; freq 0 = rest</span>
+        self.until = 0      <span class="c"># ticks_ms when the current note ends</span>
+        self.busy = False
+
+    def play(self, notes):
+        self.queue = list(notes)
+        self.busy = False   <span class="c"># next update() starts note 1 at once</span>
+
+    def beep(self):
+        self.play([(1319, 120)])
+
+    def update(self):
+        """Call every loop. Starts the next note when it's time."""
+        now = time.ticks_ms()
+        if self.busy and time.ticks_diff(now, self.until) < 0:
+            return                      <span class="c"># current note still playing</span>
+        if not self.queue:
+            if self.busy:
+                self.pwm.duty_u16(QUIET)
+                self.busy = False
+            return
+        freq, ms = self.queue.pop(0)
+        if freq:
+            self.pwm.freq(freq)
+            self.pwm.duty_u16(LOUD)
+        else:
+            self.pwm.duty_u16(QUIET)
+        self.until = time.ticks_add(now, ms)
+        self.busy = True`,
+beepTest:`<span class="c"># beep_test.py: the LED keeps blinking while tunes play</span>
+from machine import Pin
+from inputs import Button
+from sound import Sound
+import time
+
+TUNE = [(784, 140), (988, 140), (1175, 140), (1568, 400)]  <span class="c"># same notes as the web app's "done" chime</span>
+
+led = Pin("LED", Pin.OUT)
+btn = Button(12)
+snd = Sound(15)
+presses = 0
+next_blink = time.ticks_ms()
+
+while True:
+    now = time.ticks_ms()
+    if btn.pressed():
+        presses += 1
+        snd.play(TUNE if presses % 3 == 0 else [(1319, 120)])
+    if time.ticks_diff(now, next_blink) >= 0:
+        led.toggle()
+        next_blink = time.ticks_add(now, 250)
+    snd.update()
+    time.sleep_ms(2)`,
+scan:`from machine import Pin, I2C
+i2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=400_000)
+[hex(a) for a in i2c.scan()]
+<span class="c"># expect: ['0x3c']   (a few modules use 0x3d)</span>`,
+display:`<span class="c"># display.py: the one place that knows which OLED you have</span>
+from machine import Pin, I2C
+import framebuf
+
+CHIP = "SH1106"   <span class="c"># or "SSD1306": use what your listing says</span>
+ROTATE = 0        <span class="c"># SH1106 only: 180 if the picture is upside down</span>
+
+def make():
+    i2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=400_000)
+    if CHIP == "SH1106":
+        import sh1106
+        d = sh1106.SH1106_I2C(128, 64, i2c, addr=0x3C, rotate=ROTATE)
+        d.sleep(False)
+    else:
+        import ssd1306
+        d = ssd1306.SSD1306_I2C(128, 64, i2c)
+    return d
+
+_glyph = framebuf.FrameBuffer(bytearray(8), 8, 8, framebuf.MONO_HLSB)
+
+def big(d, s, x, y, scale=4):
+    """Built-in 8x8 font, scaled up: 4x makes 32 px digits."""
+    for ch in s:
+        _glyph.fill(0)
+        _glyph.text(ch, 0, 0, 1)
+        for row in range(8):
+            for col in range(8):
+                if _glyph.pixel(col, row):
+                    d.fill_rect(x + col * scale, y + row * scale, scale, scale, 1)
+        x += 8 * scale`,
+hello:`<span class="c"># hello.py</span>
+import display
+
+d = display.make()
+d.fill(0)                         <span class="c"># clear the framebuffer (in RAM)</span>
+d.text("Hello AeroPress", 4, 0, 1)
+display.big(d, "3:00", 0, 24)     <span class="c"># 4 chars x 32 px = the full 128 px</span>
+d.show()                          <span class="c"># send all 1024 bytes over I2C</span>`,
+quad:`<span class="c"># quad_watch.py: print CLK and DT whenever either changes</span>
+from machine import Pin
+
+clk = Pin(10, Pin.IN, Pin.PULL_UP)
+dt = Pin(11, Pin.IN, Pin.PULL_UP)
+last = None
+
+while True:
+    s = (clk.value(), dt.value())
+    if s != last:
+        print(s)
+        last = s`,
+encoder:`<span class="c"># add to the end of inputs.py</span>
+
+<span class="c"># index = (old_state << 2) | new_state  ->  -1, 0 or +1</span>
+_STEP = (0, -1, 1, 0,  1, 0, 0, -1,  -1, 0, 0, 1,  0, 1, -1, 0)
+
+class Encoder:
+    def __init__(self, clk=10, dt=11, per_click=4):
+        self.a = Pin(clk, Pin.IN, Pin.PULL_UP)
+        self.b = Pin(dt, Pin.IN, Pin.PULL_UP)
+        self.per_click = per_click   <span class="c"># 2 if your knob counts every other click</span>
+        self.count = 0
+        self.state = (self.a.value() << 1) | self.b.value()
+        for p in (self.a, self.b):
+            p.irq(self._irq, Pin.IRQ_RISING | Pin.IRQ_FALLING)
+
+    def _irq(self, _pin):
+        <span class="c"># runs the moment either pin changes: keep it tiny</span>
+        new = (self.a.value() << 1) | self.b.value()
+        self.count += _STEP[(self.state << 2) | new]
+        self.state = new
+
+    def position(self):
+        return self.count // self.per_click`,
+knob:`<span class="c"># knob_test.py: turn = number on screen, press = zero + beep</span>
+import time
+import display
+from inputs import Button, Encoder
+from sound import Sound
+
+d = display.make()
+enc = Encoder(10, 11)
+btn = Button(12)
+snd = Sound(15)
+offset = 0
+shown = None
+
+while True:
+    n = enc.position() - offset
+    if btn.pressed():
+        offset += n
+        n = 0
+        snd.beep()
+    if n != shown:
+        if shown is not None and n != 0:
+            snd.play([(2637, 6)])     <span class="c"># tiny click per detent</span>
+        shown = n
+        s = str(n)
+        d.fill(0)
+        d.text("Turn me", 36, 0, 1)
+        display.big(d, s, max(0, (128 - len(s) * 32) // 2), 22)
+        d.show()
+    snd.update()
+    time.sleep_ms(2)`
+};
+
+/* where: 'repl' = type into Thonny's shell, 'run' = run from computer (F5), 'pico' = save on the Pico */
+const W = {repl:['Thonny shell','repl'],run:['Run with F5','run'],pico:['Save on the Pico','pico']};
+const code = (file, where, key) => ({file, where, key});
+
+const STAGES = [
+ {id:'prep',n:0,title:'While the Pico ships',learn:'Check every part, get the software ready, set up your bench.',
+  steps:[
+   {id:'oled',t:'Check the OLED',b:`<p>It should have <b>4 pins</b> labelled GND, VCC, SCL, SDA, in some order. Write down the order on <i>your</i> board, because you'll wire by the labels, not by position. Then find the driver chip in the listing: 1.3" modules are almost always <b>SH1106</b> and 0.96" ones are usually <b>SSD1306</b>. Milestone 4 needs to know which.</p>`},
+   {id:'buz',t:'Check the buzzer is passive',b:`<p>A module marked <b>KY-006</b> is passive (good); <b>KY-012</b> is active (it only makes one tone). A bare buzzer: passive ones show a green circuit board underneath, active ones are sealed in black. If the listing says <b>"low level trigger"</b>, note it: you'll flip one setting in milestone 3.</p>`},
+   {id:'enc',t:'Check the encoder',b:`<p>Five pins: CLK, DT, SW, +, GND. Push the shaft: it should click down like a button. Press the knob cap onto the D-shaped shaft.</p>`},
+   {id:'jump',t:'Sort your jumpers',b:`<p>You need <b>4 male-to-male</b> (power rails) and <b>12 male-to-female</b> (module pins to the breadboard). Keep <b>red for 3.3 V and black for ground</b> every time. Then a wrong-colour wire stands out at a glance.</p>`},
+   {id:'cable',t:'Prove the USB cable carries data',b:`<p>Plug a phone into your computer with it. If the computer sees the phone's files (or the phone asks to trust the computer), it's a data cable. If it only charges, the Pico will never show up. This is the most common beginner snag.</p>`},
+   {id:'rails',t:'Look at the breadboard\'s power rails',b:`<p>On some 830-hole boards the red and blue lines break halfway along, around row 30. That means the rails are split into two halves. This plan only uses rails in rows 1–30, so it doesn't matter here, but it's worth knowing. With a multimeter, use continuity mode: a beep from row 1 to row 60 on the same rail means it runs the whole length.</p>`},
+   {id:'thonny',t:'Install Thonny',b:`<p>From <a href="https://thonny.org">thonny.org</a>, version 4.1 or newer. It's the editor and the connection to the Pico in one.</p>`},
+   {id:'uf2',t:'Download MicroPython for the Pico 2 W',b:`<p>At <a href="https://micropython.org/download/RPI_PICO2_W/">micropython.org/download/RPI_PICO2_W</a>, get the latest stable <code>.uf2</code>. It must be the <b>Pico 2 W</b> build: the Pico 1 and non-W builds won't run Wi-Fi or the onboard LED correctly.</p>`},
+   {id:'drv',t:'Download the display driver',b:`<ul><li><b>SH1106:</b> <code>sh1106.py</code> from <a href="https://github.com/robert-hh/SH1106">github.com/robert-hh/SH1106</a></li><li><b>SSD1306:</b> <code>ssd1306.py</code> from <a href="https://github.com/micropython/micropython-lib/tree/master/micropython/drivers/display/ssd1306">micropython-lib</a> (or install it from Thonny later)</li></ul><p>Save it in <code>firmware/lib/</code> in this repo.</p>`},
+   {id:'folder',t:'Make the project folders',b:`<p>Create <code>firmware/</code>, <code>firmware/lib/</code> and <code>firmware/experiments/</code>, as in BUILD-PLAN.md. Save every script on this page there as well as on the Pico, so it's in git.</p>`},
+   {id:'head',t:'Optional head start: the two rail bridges',b:`<p>The long jumpers that join the top rails to the bottom rails (wires 3 and 4 in milestone 2) don't touch the Pico, so you can place them now. Everything else waits, so each milestone adds only one new thing that could go wrong.</p>`}
+  ],
+  done:'Every part checked, software downloaded, and you know your OLED\'s chip and pin order.'},
+
+ {id:'blink',n:1,title:'Blink',learn:'Flashing firmware, the REPL, and main.py running at boot.',
+  steps:[
+   {id:'flash',t:'Flash MicroPython',b:`<p>Do this before the Pico goes in the breadboard, while BOOTSEL is easy to reach. <b>Hold BOOTSEL</b>, plug the USB cable into your computer, then let go. A drive called <code>RP2350</code> appears. Drag the <code>.uf2</code> onto it. The drive disappears and the Pico restarts running MicroPython.</p><p>Thonny can do this for you instead: <i>Tools → Options → Interpreter → Install or update MicroPython</i>, variant <b>Raspberry Pi · Pico 2 W</b>.</p>`},
+   {id:'repl',t:'Say hello in the REPL',b:`<p>In Thonny: <i>Tools → Options → Interpreter → MicroPython (Raspberry Pi Pico)</i>, port on automatic. The Shell shows <code>&gt;&gt;&gt;</code>, and anything you type there runs <b>on the Pico</b>.</p>`,code:[code('','repl','uname')]},
+   {id:'led',t:'Turn the LED on by hand',b:`<p>On the W boards the LED hangs off the Wi-Fi chip rather than a GP pin, which is why it's <code>Pin("LED")</code>.</p>`,code:[code('','repl','ledRepl')]},
+   {id:'seat',t:'Seat the Pico in the breadboard',b:`<p><b>Unplug USB first.</b> Pins go in <b>columns c and h, rows 1–20</b>, with the USB end hanging off row 1 and GP0 in c1. That puts the GP pins on the a–e side. Press down with your thumbs along both long edges, evenly; it takes firm pressure. To remove it later, lever each end up a little at a time so the pins don't bend.</p>`},
+   {id:'main',t:'Make it blink at power-up',b:`<p>New file in Thonny, paste this, then <i>File → Save as… → Raspberry Pi Pico</i>, name it exactly <code>main.py</code>. Unplug, plug back in: it blinks with Thonny closed.</p>`,code:[code('main.py','pico','blinkMain')]}
+  ],
+  done:'The LED blinks once a second, even after unplugging and plugging back in.',
+  trouble:[['No RP2350 drive appears','Charge-only cable, or BOOTSEL let go too early. Hold it before plugging in. Try another USB port.'],['Thonny can\'t find the device','Linux: <code>sudo usermod -aG dialout $USER</code>, then log out and back in. Close anything else using the serial port.'],['Thonny says the device is busy','main.py is running. Click Stop, or press Ctrl+C in the Shell.'],['REPL works, LED doesn\'t blink after replug','The file was saved to the computer, or not named exactly <code>main.py</code>.'],['os.uname() doesn\'t say Pico 2 W','Wrong firmware. Flash the RPI_PICO2_W build.']]},
+
+ {id:'button',n:2,title:'Power rails + button',learn:'Power rails, pull-up resistors, active-low inputs, debouncing.',
+  steps:[
+   {id:'rails',t:'Unplug, then lay the power rails',b:`<p>Wires 1–4 in the list. 3.3 V comes from <b>row 5</b> on the h side (pin 36) and ground from <b>row 3</b> (pin 38). The two long bridges carry both to the bottom rails, where the modules connect.</p><p class="warn"><b>Leave rows 1, 2 and 4 on the h side empty.</b> Rows 1–2 are VBUS and VSYS (5 V, which damages the Pico's pins). Row 4 is 3V3_EN: grounding it switches the 3.3 V off.</p>`},
+   {id:'meter',t:'Measure the rails (if you have a multimeter)',b:`<p>Plug in USB. DC volts, black probe in the bottom − rail, red in the bottom + rail: about <b>3.3 V</b>. If you read about 5 V, unplug now and recheck wire 1.</p>`},
+   {id:'wire',t:'Wire the encoder\'s power and button',b:`<p>Unplug, then wires 5–7. The encoder's + goes to the + rail, which is 3.3 V. CLK and DT wait until milestone 5.</p>`},
+   {id:'read',t:'Read the pin by hand',b:`<p><b>Pull-up:</b> inside the Pico, a resistor of about 50 kΩ ties GP12 to 3.3 V, so it reads 1. Pressing connects the pin to ground, so it reads 0. <b>Pressed = 0.</b></p>`,code:[code('','repl','readBtn')]},
+   {id:'bounce',t:'Watch it bounce',b:`<p>Run this and press 20 times with quick, light taps. Metal contacts chatter for a few milliseconds, so you'll often count more than 20. If yours stays clean, that's fine: the next step still matters.</p>`,code:[code('experiments/bounce.py','run','bounce')]},
+   {id:'deb',t:'Write a debounced button',b:`<p class="your"><b>Try it yourself first:</b> only accept a change once the reading has held still for 30 ms. Use <code>time.ticks_ms()</code> and <code>time.ticks_diff()</code> (the counter wraps around), and never <code>sleep()</code> while waiting.</p>`,ref:[code('inputs.py','pico','inputsBtn')],code:[code('experiments/button_test.py','run','btnTest')]}
+  ],
+  done:'Each press toggles the LED exactly once, 20 presses in a row.',
+  trouble:[['Always reads 1','SW isn\'t in a16, the encoder GND isn\'t on the − rail, or the rail bridges are missing.'],['Always reads 0','SW is touching ground, or it\'s in the wrong row.'],['Random values','<code>Pin.PULL_UP</code> is missing, so the pin is floating.'],['Two toggles per press','Raise <code>debounce_ms</code> to 50.']]},
+
+ {id:'beep',n:3,title:'Beep',learn:'PWM: frequency sets the pitch, duty cycle sets the volume, and timing that doesn\'t block.',
+  steps:[
+   {id:'wire',t:'Unplug, then wire the buzzer',b:`<p>Wires 8–10. Many 3-pin modules have <b>S</b> on one side, <b>+</b> in the middle and <b>−</b> on the other side. Go by the labels on your board.</p>`},
+   {id:'tone',t:'Make a tone by hand',b:`<p><b>PWM</b> switches the pin on and off very fast. The number of on/off cycles per second is the pitch you hear. The fraction of each cycle that's "on" (the duty cycle) sets the volume, and 50% is loudest.</p>`,code:[code('','repl','toneRepl')]},
+   {id:'snd',t:'Write a sound player that doesn\'t block',b:`<p class="your"><b>Try it yourself first:</b> the main loop must never wait for a note to finish. Keep a queue of <code>(frequency, ms)</code> notes and the time the current one ends. Each <code>update()</code> starts the next note once that time has passed.</p>`,ref:[code('sound.py','pico','sound')]},
+   {id:'test',t:'Button + beep together',b:`<p>The LED blinking steadily while a tune plays proves nothing is blocking.</p>`,code:[code('experiments/beep_test.py','run','beepTest')]}
+  ],
+  done:'A press beeps, every third press plays the finish tune, and the LED never stutters.',
+  trouble:[['Silent','Is S in a20 (GP15)? Is + on the + rail? Is <code>duty_u16</code> above 0? An active buzzer just clicks.'],['Hums or gets warm when it should be off','Your module is "low level trigger". Set <code>QUIET = 65535</code> in sound.py.'],['Quiet','At 3.3 V that\'s normal. Try 2000–4000 Hz, where most piezos are loudest.'],['LED pauses during tunes','Something is calling <code>sleep()</code> for longer than a couple of ms.']]},
+
+ {id:'screen',n:4,title:'Screen',learn:'I2C, device addresses, i2c.scan(), framebuffers.',
+  steps:[
+   {id:'wire',t:'Unplug, then wire the OLED by its labels',b:`<p>Wires 11–14. The drawing shows one common pin order. <b>Yours may swap VCC and GND</b>, so match the labels printed on your board, not the positions.</p>`},
+   {id:'scan',t:'Find it on the bus',b:`<p><b>I2C</b> uses two wires that many devices can share: SDA carries the data and SCL is the clock. Every device has an address, and <code>scan()</code> asks each address in turn whether anything is there.</p>`,code:[code('','repl','scan')]},
+   {id:'lib',t:'Copy the driver onto the Pico',b:`<p>Thonny: <i>View → Files</i>. On the Pico side, right-click → <i>New directory</i> → <code>lib</code>. Then right-click your <code>sh1106.py</code> (or <code>ssd1306.py</code>) on the computer side → <i>Upload to /lib</i>. For SSD1306 you can use <i>Tools → Manage packages</i> instead and search "ssd1306".</p>`},
+   {id:'disp',t:'Add display.py',b:`<p>Set <code>CHIP</code> to your chip. Both drivers are built on MicroPython's <code>framebuf</code>, so everything after this line works the same either way.</p>`,code:[code('display.py','pico','display')]},
+   {id:'hello',t:'Hello AeroPress',b:`<p>A <b>framebuffer</b> is a copy of the screen kept in the Pico's memory: you draw into it, then <code>show()</code> sends the whole thing to the display. At 400 kHz a full refresh takes about 25 ms. That's why you'll only redraw when something changes.</p>`,code:[code('experiments/hello.py','run','hello')]}
+  ],
+  done:'"Hello AeroPress" on the top line and a big, crisp 3:00 underneath.',
+  trouble:[['scan() returns []','SDA and SCL swapped? VCC and GND swapped (check the labels!)? Rail bridges in place?'],['OSError: ENODEV or ETIMEDOUT','Same checks as an empty scan.'],['Noise or snow on the screen','Wrong <code>CHIP</code> setting.'],['Picture shifted, with a noisy strip at one edge','SSD1306 driver on an SH1106 screen.'],['Upside down','SH1106: <code>ROTATE = 180</code>. SSD1306: call <code>d.rotate(True)</code>.']]},
+
+ {id:'knob',n:5,title:'Knob',learn:'Quadrature encoding, and interrupts versus polling.',
+  steps:[
+   {id:'wire',t:'Unplug, then wire CLK and DT',b:`<p>Wires 15–16. That's every wire for phase 1.</p>`},
+   {id:'watch',t:'Watch the two signals',b:`<p>Turn one click very slowly. One way you'll see roughly <code>(1, 1) → (0, 1) → (0, 0) → (1, 0) → (1, 1)</code>; the other way, the reverse. Which pin changes first tells you the direction. That is <b>quadrature</b>.</p>`,code:[code('experiments/quad_watch.py','run','quad')]},
+   {id:'enc',t:'Decode it with interrupts',b:`<p>A polling loop that's busy redrawing the screen (about 25 ms) can miss edges on a fast spin. An <b>interrupt</b> (IRQ) runs a small function the instant a pin changes, whatever the loop is doing.</p><p class="your"><b>Try it yourself first:</b> attach an IRQ to both pins on both edges, build a 2-bit state from (CLK, DT), and look up old → new in a 16-entry table: +1, −1, or 0 for an impossible jump.</p>`,ref:[code('inputs.py (append)','pico','encoder')]},
+   {id:'test',t:'Knob on the screen',b:`<p>This one uses every part: the encoder sets the number, the screen shows it, a press zeroes it, and the buzzer gives feedback.</p>`,code:[code('experiments/knob_test.py','run','knob')]},
+   {id:'boot',t:'Make it the power-up program',b:`<p>Save <code>knob_test.py</code> on the Pico as <code>main.py</code>, replacing the blink. Unplug it, plug it into any USB charger, and it runs on its own.</p>`}
+  ],
+  done:'20 clicks one way reads 20, 20 back reads 0, fast spins don\'t skip, and a press zeroes it with a beep.',
+  trouble:[['Counts backwards','Swap the CLK and DT wires, or use <code>Encoder(11, 10)</code>.'],['Only counts every other click','Your encoder has 2 steps per click: <code>per_click=2</code>.'],['Nothing changes','The encoder\'s + must be on 3.3 V: its pull-ups need power. Check a14 and a15.'],['Jumps by more than one sometimes','Loose wire on CLK or DT. Wiggle each wire while watching quad_watch.py.']]}
+];
+
+/* ---------- Breadboard drawing ---------- */
+const P=24, X=r=>64+(r-1)*P;
+const CY={j:96,i:120,h:144,g:168,f:192,e:240,d:264,c:288,b:312,a:336,'T-':34,'T+':56,'B+':376,'B-':398};
+const MOD={oled:{x:74,pins:[104,134,164,194],lab:['GND','VCC','SCL','SDA'],s:4},enc:{x:316,pins:[344,368,392,416,440],lab:['CLK','DT','SW','+','GND'],s:2},buz:{x:548,pins:[576,600,624],lab:['S','+','−'],s:3}};
+const PY=470;
+function boardBase(){
+  let h='';
+  for(const c of 'jihgfedcba')for(let r=1;r<=30;r++)h+=`M${X(r)-3},${CY[c]-3}h6v6h-6z`;
+  for(const c of ['T-','T+','B+','B-'])for(let r=1;r<=30;r++)h+=`M${X(r)-3},${CY[c]-3}h6v6h-6z`;
+  let lab='';
+  for(const c of 'jihgfedcba')lab+=`<text x="32" y="${CY[c]+4}" text-anchor="middle">${c}</text>`;
+  for(const r of [1,5,10,15,20,25,30])lab+=`<text x="${X(r)}" y="84" text-anchor="middle">${r}</text>`;
+  return `<rect x="10" y="10" width="782" height="410" rx="10" fill="#f3f0e8" stroke="#cfc8b8"/>
+<rect x="10" y="206" width="782" height="20" fill="#e3ded2"/>
+<line x1="44" y1="22" x2="780" y2="22" stroke="#2f6fd6" stroke-width="2"/><line x1="44" y1="68" x2="780" y2="68" stroke="#d7322b" stroke-width="2"/>
+<line x1="44" y1="364" x2="780" y2="364" stroke="#d7322b" stroke-width="2"/><line x1="44" y1="410" x2="780" y2="410" stroke="#2f6fd6" stroke-width="2"/>
+<g font-family="Barlow,sans-serif" font-size="14" font-weight="700"><text x="26" y="39" fill="#2f6fd6">−</text><text x="26" y="61" fill="#d7322b">+</text><text x="26" y="381" fill="#d7322b">+</text><text x="26" y="403" fill="#2f6fd6">−</text></g>
+<path d="${h}" fill="#5d574b"/>
+<g font-family="Barlow,sans-serif" font-size="12" fill="#6f685a">${lab}</g>
+<text x="786" y="216" font-family="Barlow,sans-serif" font-size="12" fill="#6f685a" text-anchor="end">→ row 63</text>`;
+}
+function pico(lit){
+  const pads=[];for(let r=1;r<=20;r++){pads.push(`<rect x="${X(r)-5}" y="${CY.h-5}" width="10" height="10" rx="2"/>`,`<rect x="${X(r)-5}" y="${CY.c-5}" width="10" height="10" rx="2"/>`)}
+  const bl=[[1,'GP0'],[6,'GP4'],[7,'GP5'],[14,'GP10'],[15,'GP11'],[16,'GP12'],[20,'GP15']].map(([r,t])=>`<text transform="translate(${X(r)+4},274) rotate(-90)">${t}</text>`).join('');
+  const tl=[[1,'VBUS 5V','#ff8a80'],[2,'VSYS 5V','#ff8a80'],[3,'GND','#fff'],[4,'3V3_EN','#ffd27a'],[5,'3V3 OUT','#fff']].map(([r,t,f])=>`<text transform="translate(${X(r)+4},158) rotate(-90)" text-anchor="end" fill="${f}">${t}</text>`).join('');
+  return `<g><rect x="22" y="203" width="34" height="26" rx="3" fill="#b9c0c4" stroke="#7d868b"/>
+<rect x="46" y="129" width="488" height="174" rx="8" fill="#1f7a45" stroke="#0d4a28" stroke-width="2"/>
+<g fill="#d6a32e">${pads.join('')}</g>
+<rect x="250" y="190" width="50" height="50" rx="3" fill="#1c1f1e"/><text x="275" y="219" font-family="Barlow,sans-serif" font-size="10" fill="#9aa39e" text-anchor="middle">RP2350</text>
+<rect x="390" y="178" width="78" height="62" rx="4" fill="#c9cfd2" stroke="#8d969a"/>
+<circle cx="110" cy="252" r="9" fill="#f2f2f2" stroke="#999"/><text x="110" y="276" font-family="Barlow,sans-serif" font-size="9" fill="#cfe9d8" text-anchor="middle">BOOTSEL</text>
+<circle cx="140" cy="252" r="${lit?7:5}" fill="${lit?'#7dff9d':'#c8e8cf'}"${lit?' stroke="#7dff9d" stroke-opacity=".4" stroke-width="6"':''}/><text x="152" y="256" font-family="Barlow,sans-serif" font-size="9" fill="#cfe9d8">LED</text>
+<g font-family="Barlow,sans-serif" font-size="10.5" font-weight="600" fill="#fff">${bl}${tl}</g></g>`;
+}
+function ghost(){
+  return `<rect x="46" y="129" width="488" height="174" rx="8" fill="#1f7a4512" stroke="#1f7a45" stroke-width="2" stroke-dasharray="8 6"/>
+<g font-family="Barlow Semi Condensed,Barlow,sans-serif" text-anchor="middle" fill="#145c34"><text x="290" y="212" font-size="22" font-weight="700">Pico goes here</text><text x="290" y="236" font-size="14">rows 1–20 · pins in columns c and h · USB off this end ←</text></g>`;
+}
+function module(k,idx){
+  const m=MOD[k];
+  const pins=m.pins.map((x,i)=>`<rect x="${x-4}" y="${PY-4}" width="8" height="10" fill="#d6a32e"/><text x="${x}" y="${PY+20}" text-anchor="middle">${m.lab[i]}</text>`).join('');
+  let body='';
+  if(k==='oled'){
+    const on=idx>=4, txt=idx>=5?['Turn me','12']:['Hello AeroPress','3:00'];
+    body=`<rect x="${m.x}" y="${PY}" width="160" height="128" rx="6" fill="#1d4f9e" stroke="#123766"/><rect x="${m.x+10}" y="${PY+28}" width="140" height="84" rx="2" fill="#050807"/>${on?`<text x="${m.x+80}" y="${PY+46}" font-family="JetBrains Mono,monospace" font-size="11" fill="#bfe8ff" text-anchor="middle">${txt[0]}</text><text x="${m.x+80}" y="${PY+96}" font-family="Barlow Semi Condensed,sans-serif" font-weight="700" font-size="40" fill="#bfe8ff" text-anchor="middle">${txt[1]}</text>`:''}`;
+  }else if(k==='enc'){
+    body=`<rect x="${m.x}" y="${PY}" width="148" height="128" rx="6" fill="#1f2a35" stroke="#0e151c"/><rect x="${m.x+44}" y="${PY+46}" width="60" height="60" rx="4" fill="#9aa3a8"/><circle cx="${m.x+74}" cy="${PY+76}" r="24" fill="#2b2b2b" stroke="#555"/><rect x="${m.x+71}" y="${PY+56}" width="6" height="14" rx="2" fill="#aaa"/>`;
+  }else{
+    body=`<rect x="${m.x}" y="${PY}" width="100" height="128" rx="6" fill="#1f2a35" stroke="#0e151c"/><circle cx="${m.x+50}" cy="${PY+80}" r="30" fill="#151515" stroke="#444" stroke-width="3"/><circle cx="${m.x+50}" cy="${PY+80}" r="5" fill="#333"/>`;
+  }
+  return `<g>${body}<g font-family="Barlow,sans-serif" font-size="11" font-weight="600" fill="#fff">${pins}</g></g>`;
+}
+function wire(w,idx){
+  const [hx,hy]=[X(w.b[1]),CY[w.b[0]]];
+  let d,ends;
+  if(w.m){
+    const px=MOD[w.m].pins[w.p];
+    d=`M${px},${PY-2} C${px},${PY-50} ${hx},${hy+54} ${hx},${hy}`;
+    ends=`<rect x="${px-6}" y="${PY-16}" width="12" height="16" rx="2" fill="#151515"/>`;
+  }else{
+    const [ax,ay]=[X(w.a[1]),CY[w.a[0]]], ym=(ay+hy)/2, dx=ax===hx?34:0;
+    d=`M${ax},${ay} C${ax+dx},${ym} ${hx+dx},${ym} ${hx},${hy}`;
+    ends=`<rect x="${ax-3}" y="${ay-3}" width="6" height="6" fill="#111"/>`;
+  }
+  const cls=w.s===idx?'w now':'w old';
+  return `<g class="${cls}" data-id="${w.id}"><path d="${d}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="7.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${w.c}" stroke-width="4.5" stroke-linecap="round"/>${ends}<rect x="${hx-3}" y="${hy-3}" width="6" height="6" fill="#111"/></g>`;
+}
+function board(idx){
+  const mods=Object.keys(MOD).filter(k=>MOD[k].s<=idx).map(k=>module(k,idx)).join('');
+  const wires=WIRES.filter(w=>w.s<=idx).map(w=>wire(w,idx)).join('');
+  const label=idx===0?'Empty breadboard showing where the Pico will sit':`Breadboard after milestone ${idx}`;
+  return `<svg class="board" viewBox="0 0 802 ${idx>=2?612:432}" role="img" aria-label="${label}">${boardBase()}${idx===0?ghost():pico(idx===1)}${mods}${wires}</svg>`;
+}
+
+/* ---------- Render ---------- */
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const codeBox=(x)=>`<div class="code"><header>${x.file?`<b>${esc(x.file)}</b>`:''}<span class="where ${W[x.where][1]}">${W[x.where][0]}</span><button class="copy" type="button" data-k="${x.key}">Copy</button></header><pre><code>${C[x.key]}</code></pre></div>`;
+const plain=k=>C[k].replace(/<span class="c">|<\/span>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+const ITEMS=[];
+let html='';
+for(const s of STAGES){
+  const ids=[];
+  let wl='';
+  const sw=WIRES.filter(w=>w.s===s.n);
+  if(s.n>=1){
+    const cap=s.n===1?'The Pico seated across the centre gap, USB hanging off the row-1 end. No wires yet.':'New jumpers are bright; earlier ones are faded. Hover a wire in the list to find it.';
+    wl=`<div class="wiring"><figure class="fig"><div class="scroll">${board(s.n)}</div><figcaption>${cap}</figcaption></figure>`;
+    if(sw.length){
+      const start=WIRES.indexOf(sw[0])+1;
+      wl+=`<div class="wires"><h3>Wire it</h3><p>Unplug USB first. ${sw.some(w=>w.m)?'Female end on the module pin, male end in the breadboard.':''}</p><ol class="wl">${sw.map((w,i)=>{const id='w-'+w.id;ids.push(id);return `<li data-w="${w.id}"><label><input type="checkbox" class="ck" id="${id}"><span class="sw" style="background:${w.c}"></span><span><b>${start+i}. ${w.from} → ${w.to}</b><small>${w.sub}</small></span></label></li>`}).join('')}</ol></div>`;
+    }else{
+      wl+=`<div class="wires"><h3>Wire it</h3><p>Nothing to wire in this milestone: the LED is on the Pico itself. Seat the Pico as shown and plug in USB.</p></div>`;
+    }
+    wl+='</div>';
+  }else{
+    wl=`<div class="wiring"><figure class="fig"><div class="scroll">${board(0)}</div><figcaption>Your empty board, with the Pico's spot marked. Modules stay off the board and connect with male-to-female jumpers.</figcaption></figure><div class="wires"><h3>On the bench now</h3><p>Everything except the Pico:</p><ul class="wl">${['1.3" I2C OLED (4-pin)','KY-040 rotary encoder','Passive buzzer module','830-hole breadboard','M-M and M-F jumpers','Micro-USB data cable'].map(t=>`<li><label style="cursor:default"><span></span><span class="sw" style="background:var(--gold);height:14px"></span><span><b>${t}</b></span></label></li>`).join('')}</ul></div></div>`;
+  }
+  const steps=s.steps.map(st=>{
+    const id=s.id+'-'+st.id;ids.push(id);
+    const ref=(st.ref||[]).map(r=>`<details class="ref"><summary>Show the reference version: ${esc(r.file)}</summary>${codeBox(r)}</details>`).join('');
+    return `<li class="step" id="s-${id}"><input type="checkbox" class="ck" id="${id}" aria-labelledby="h-${id}"><h3 id="h-${id}"><label for="${id}" style="cursor:pointer">${st.t}</label></h3><div class="body">${st.b}${ref}${(st.code||[]).map(codeBox).join('')}</div></li>`;
+  }).join('');
+  const did=s.id+'-done';ids.push(did);
+  const tr=s.trouble?`<details class="trouble"><summary>If it doesn't work</summary><div class="scroll"><table class="stack"><thead><tr><th>Symptom</th><th>Check</th></tr></thead><tbody>${s.trouble.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div></details>`:'';
+  ITEMS.push(...ids.map(i=>({id:i,stage:s.id})));
+  html+=`<section class="band stage" id="${s.id}"><div class="wrap"><div class="shead"><div class="t"><span class="pad">${s.n}</span><div><h2>${s.title}</h2><p>${s.learn}</p></div></div><div class="count" data-c="${s.id}"></div></div>${wl}<ol class="steps">${steps}</ol><label class="donewhen" id="s-${did}"><input type="checkbox" class="ck" id="${did}"><span><b>Done when</b>${s.done}</span></label>${tr}</div></section>`;
+}
+document.getElementById('stages').innerHTML=html;
+document.getElementById('chips').innerHTML=STAGES.map(s=>`<a class="chip" href="#${s.id}" data-chip="${s.id}"><span class="pad">${s.n}</span>${s.title} <em></em></a>`).join('');
+document.getElementById('nAll').textContent=ITEMS.length;
+
+/* ---------- State ---------- */
+const KEY='picoTimerPhase1';
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}').done||{}}catch(e){}
+let ref=null,saveT=0,firstSnap=true;
+const syncEl=document.getElementById('sync');
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify({done}))}catch(e){}
+  if(!ref)return;
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{ref.set({done:{...done},at:Date.now()}).then(()=>{syncEl.textContent='Progress saved to this page, on every device.'}).catch(()=>{syncEl.textContent='Couldn\'t save to the page just now; saved in this browser.'})},600);
+}
+function stageTitle(id){return STAGES.find(s=>s.id===id).title}
+function itemLabel(id){
+  const el=document.getElementById(id);
+  if(id.startsWith('w-'))return el.closest('label').querySelector('b').textContent;
+  if(id.endsWith('-done'))return stageTitle(id.split('-')[0])+': done check';
+  return el.parentElement.querySelector('h3').textContent;
+}
+function apply(){
+  let n=0;
+  for(const it of ITEMS){
+    const el=document.getElementById(it.id), v=!!done[it.id];
+    el.checked=v;if(v)n++;
+    const st=el.closest('.step');if(st)st.classList.toggle('done',v);
+  }
+  document.getElementById('nDone').textContent=n;
+  document.getElementById('barFill').style.width=(100*n/ITEMS.length)+'%';
+  for(const s of STAGES){
+    const its=ITEMS.filter(i=>i.stage===s.id), k=its.filter(i=>done[i.id]).length, full=k===its.length;
+    const c=document.querySelector(`[data-c="${s.id}"]`);c.textContent=full?'All done':`${k} of ${its.length} done`;c.classList.toggle('full',full);
+    const ch=document.querySelector(`[data-chip="${s.id}"]`);ch.querySelector('em').textContent=`${k}/${its.length}`;ch.classList.toggle('full',full);
+  }
+  const nx=ITEMS.find(i=>!done[i.id]);
+  document.getElementById('nextName').textContent=nx?itemLabel(nx.id):'Phase 1 complete. On to the brew timer.';
+  document.getElementById('nextBtn').hidden=!nx;
+}
+document.getElementById('stages').addEventListener('change',e=>{
+  const t=e.target;if(!t.classList.contains('ck'))return;
+  if(t.checked)done[t.id]=true;else delete done[t.id];
+  apply();persist();
+});
+document.getElementById('nextBtn').addEventListener('click',()=>{
+  const nx=ITEMS.find(i=>!done[i.id]);if(!nx)return;
+  const el=document.getElementById(nx.id);
+  const box=el.closest('.step,.donewhen,li')||el;
+  box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  el.focus({preventScroll:true});
+});
+/* copy buttons */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.copy');if(!b)return;
+  const txt=plain(b.dataset.k);
+  const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)};
+  try{navigator.clipboard.writeText(txt).then(ok,()=>{selectCode(b)})}catch(err){selectCode(b)}
+});
+function selectCode(b){const pre=b.closest('.code').querySelector('pre');const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C'}
+/* hover a wire to find it */
+function hl(li,on){
+  const svg=li.closest('.wiring').querySelector('svg');
+  svg.classList.toggle('hl',on);
+  for(const g of svg.querySelectorAll('.w'))g.classList.toggle('on',on&&g.dataset.id===li.dataset.w);
+}
+for(const li of document.querySelectorAll('[data-w]')){
+  li.addEventListener('mouseenter',()=>hl(li,true));li.addEventListener('mouseleave',()=>hl(li,false));
+  li.addEventListener('focusin',()=>hl(li,true));li.addEventListener('focusout',()=>hl(li,false));
+}
+apply();
+
+/* shared progress on claude.ai */
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const db=await window.claude.use('db');
+    if(!db)return;
+    ref=db.doc('build/phase1');
+    ref.onSnapshot(snap=>{
+      if(snap.exists){
+        const remote={...(snap.data().done||{})};
+        if(firstSnap&&!snap.metadata?.fromCache){
+          const extra=Object.keys(done).filter(k=>!remote[k]);
+          for(const k of extra)remote[k]=true;
+          done=remote;apply();
+          if(extra.length)persist();
+        }else{done=remote;apply()}
+        try{localStorage.setItem(KEY,JSON.stringify({done}))}catch(e){}
+      }
+      if(!snap.metadata?.fromCache){firstSnap=false;syncEl.textContent='Progress saved to this page, on every device.'}
+    },()=>{syncEl.textContent='Progress is saved in this browser.'});
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
