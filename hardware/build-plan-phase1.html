@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pico timer build plan</title>
-<meta name="claude:search" content="An interactive, step-by-step build plan for phase 1 of a Raspberry Pi Pico 2 W coffee brew timer on a breadboard. You tick off each wire and step as you go: blink the LED, add a button, a passive buzzer, an I2C OLED screen and a rotary encoder, with MicroPython code for each. Every milestone has a drawn breadboard diagram showing which jumper goes where, plus copyable code and a troubleshooting table. Like an electronics kit manual or a maker workshop worksheet.">
+<meta name="claude:search" content="An interactive, step-by-step build plan for phase 1 of a Raspberry Pi Pico 2 W coffee brew timer on a breadboard. You tick off each wire and step as you go: blink the LED, add a button, a passive buzzer, an I2C OLED screen and a rotary encoder, with MicroPython code for each. Every milestone has a drawn breadboard diagram showing which jumper goes where, plus copyable code and a troubleshooting table. It ends with a beginner's soldering guide for the screen's header pins. Like an electronics kit manual or a maker workshop worksheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -128,7 +128,7 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px}
   <div class="wrap">
     <div>
       <h1>Phase 1: wire up the timer, one part at a time</h1>
-      <p>Five milestones on the breadboard. Each one adds a few wires and a short MicroPython script that proves they work. Tick off each wire and step as you go. Section 0 is the bench check, then the Pico goes in at milestone 1.</p>
+      <p>Five milestones on the breadboard, then a soldering guide for the screen. Each milestone adds a few wires and a short MicroPython script that proves they work. Tick off each wire and step as you go. Section 0 is the bench check, then the Pico goes in at milestone 1.</p>
     </div>
     <div class="meter" aria-live="polite">
       <div class="big"><span id="nDone">0</span><small> / <span id="nAll">0</span> done</small></div>
@@ -525,7 +525,27 @@ const STAGES = [
    {id:'boot',t:'Make it the power-up program',b:`<p>Save <code>knob_test.py</code> on the Pico as <code>main.py</code>, replacing the blink. Unplug it, plug it into any USB charger, and it runs on its own.</p>`}
   ],
   done:'20 clicks one way reads 20, 20 back reads 0, fast spins don\'t skip, and a press zeroes it with a beep.',
-  trouble:[['Counts backwards','Swap the CLK and DT wires, or use <code>Encoder(11, 10)</code>.'],['Only counts every other click','Your encoder has 2 steps per click: <code>per_click=2</code>.'],['Nothing changes','The encoder\'s + must be on 3.3 V: its pull-ups need power. Check a14 and a15.'],['Jumps by more than one sometimes','Loose wire on CLK or DT. Wiggle each wire while watching quad_watch.py.']]}
+  trouble:[['Counts backwards','Swap the CLK and DT wires, or use <code>Encoder(11, 10)</code>.'],['Only counts every other click','Your encoder has 2 steps per click: <code>per_click=2</code>.'],['Nothing changes','The encoder\'s + must be on 3.3 V: its pull-ups need power. Check a14 and a15.'],['Jumps by more than one sometimes','Loose wire on CLK or DT. Wiggle each wire while watching quad_watch.py.']]},
+
+ {id:'solder',n:6,title:'Solder the screen',learn:'Soldering: heat the pin and the ring together, feed in solder, and check every joint.',
+  fig:solderFig,cap:'Side view. The long pins sit in the breadboard, the screen lies glass-up on top, and you solder the short ends poking through. The black plastic strip and long pins end up on the back of the screen, ready for a box.',
+  kitT:'You\'ll need',kitP:'The soldering list in PARTS.md. Libraries and makerspaces often lend these.',
+  kit:['Soldering iron with a temperature setting','Iron stand and brass tip cleaner','Solder: 0.8 mm, rosin core','Flux pen','Solder wick (for fixing mistakes)','Safety glasses','A fan or an open window','Heat-proof mat or a wooden board'],
+  steps:[
+   {id:'safe',t:'Set up a safe spot',b:`<p>The iron's tip gets hot enough to burn you instantly (around 330 °C), and it stays hot for a few minutes after you switch it off.</p><ul><li>Always put the iron back in its <b>stand</b>, never down on the table.</li><li>Wear <b>safety glasses</b>: clipped pin ends fly, and hot solder can spit.</li><li>Have a <b>fan or an open window</b> carry the smoke away from your face.</li><li>Work on a heat-proof mat or a wooden board, with nothing nearby that can melt or burn.</li><li>Wash your hands afterwards, especially with leaded solder, and don't eat at the bench.</li></ul>`},
+   {id:'practice',t:'Practise on something that doesn\'t matter',b:`<p>Do about 10 practice joints before the screen: a cheap practice kit, or a spare header strip on a scrap of perfboard. The first few always look bad. By the tenth you'll have the feel for it.</p>`},
+   {id:'tin',t:'Heat the iron and coat the tip',b:`<p>Set about <b>330 °C</b> for leaded solder (350–370 °C for lead-free). When it's hot, wipe the tip in the brass cleaner, then melt a little solder onto the tip so it looks shiny. A shiny tip passes heat into the joint; a dull, dark one doesn't. Do this again whenever the tip goes dull.</p>`},
+   {id:'note',t:'Write down the pin order',b:`<p>The labels (GND, VCC, SCL, SDA) are printed on the <b>front</b> of the screen. After soldering, the wires go on the <b>back</b>, where the order looks reversed left to right. Write it down now, for example: "from the back, left to right: SDA, SCL, VCC, GND".</p>`},
+   {id:'hold',t:'Set the screen up in the breadboard',b:`<p><b>Unplug the Pico's USB</b> and pull the screen's 4 jumper wires off. Then:</p><ul><li>Push the header's <b>long pins</b> into 4 empty rows of the breadboard, with nothing else plugged into those rows.</li><li>Lay the screen on top, <b>glass facing up</b>, so the short ends poke up through its 4 holes.</li><li>Check it sits <b>flat</b>. If it's tilted now, it stays tilted.</li></ul><p>The breadboard holds everything still, so both hands are free. Quick 3-second touches won't hurt its plastic.</p>`},
+   {id:'tack',t:'Solder one end pin first',b:`<p>Solder just one of the two end pins, the same way as the next step. Then look from the side: is the screen still flat? If not, touch the iron to that pin to melt it again and gently push the edge of the screen's board flat (away from the hot pin, and not on the glass). Once one pin holds it straight, the rest are easy.</p>`},
+   {id:'joint',t:'Solder each pin',b:`<ol><li>Touch the iron's tip so it touches <b>the pin and the metal ring around it at the same time</b>.</li><li>Count "one, two" to heat them both.</li><li>Feed the solder wire in from the <b>other side</b> of the pin, not onto the iron. It melts and flows around the pin.</li><li>Stop when it makes a small cone covering the ring. Pull the solder away first, then the iron.</li><li>Don't move anything for 2 seconds while it hardens.</li></ol><p>Each joint takes about 3–4 seconds. Keep the iron well away from the glass.</p>`},
+   {id:'check',t:'Check every joint',b:`<p>Compare each one with the drawing above. A good joint is a smooth little cone, like a tiny volcano, covering the whole ring, with the pin sticking out of the top.</p><ul><li><b>A ball sitting on the pin</b> with the ring still bare: the solder didn't stick to the ring. Dab on flux, touch the iron to the pin and ring together, and it flows down.</li><li><b>Dull and lumpy</b>: something moved while it hardened. Reheat it for a second and keep still.</li><li><b>Two pins joined</b> by solder (a "bridge"): lay solder wick on the blob and press the iron on top. The wick soaks up the extra. A dab of flux first helps.</li></ul>`},
+   {id:'tidy',t:'Tidy up',b:`<p>Put the iron in its stand and switch it off. Let the screen cool for a minute, then pull it straight up out of the breadboard. The black plastic strip and long pins are now on the back.</p>`},
+   {id:'rewire',t:'Plug the wires back on, using your note',b:`<p>Push the 4 female jumper ends onto the pins on the back, in the order you wrote down: GND to the − rail, VCC to the + rail, SDA to a6, SCL to a7.</p>`},
+   {id:'fast',t:'Test it at full speed',b:`<p>If you slowed the screen down to <code>100_000</code> in <code>display.py</code>, change it back to <code>400_000</code> and save it to the Pico. Run the scan in Thonny's shell (it should show <code>[60]</code>), then unplug and replug the USB a few times. The timer screen should come up clean every time, hands off.</p>`,code:[code('','repl','scan')]}
+  ],
+  done:'The screen comes up clean every time you power up, at full speed, without touching the pins.',
+  trouble:[['Solder won\'t melt, or just sits on the tip','The tip is dull. Wipe it in the brass cleaner and coat it with fresh solder. Make sure the tip touches the ring, not only the pin.'],['Solder balls up and won\'t stick to the ring','The ring isn\'t hot enough. Hold the tip on the pin and ring together a second longer, and add a dab of flux.'],['Two pins joined','Solder wick plus a dab of flux, with the iron pressed on top of the wick.'],['Screen sits tilted','Reheat one end pin and nudge that side flat, then the other.'],['Screen stopped working','Look for a bridge between pins. Then check the wire order: from the back it\'s reversed. With the USB unplugged, the meter on Ω 200 should show 1 between any two neighbouring pins.']]}
 ];
 
 /* ---------- Breadboard drawing ---------- */
@@ -601,6 +621,39 @@ function board(idx){
   return `<svg class="board" viewBox="0 0 802 ${idx>=2?612:432}" role="img" aria-label="${label}">${boardBase()}${idx===0?ghost():pico(idx===1)}${mods}${wires}</svg>`;
 }
 
+function solderFig(){
+  const ink='currentColor', pins=[150,183,216,249];
+  let L=`<text x="210" y="22" text-anchor="middle" font-size="16" font-weight="700" fill="${ink}">How to hold it</text>
+<rect x="30" y="262" width="360" height="70" rx="6" fill="#f3f0e8" stroke="#cfc8b8"/>
+<text x="210" y="306" text-anchor="middle" font-size="14" fill="#6f685a">breadboard holds it steady</text>
+<rect x="120" y="244" width="160" height="18" rx="2" fill="#1b1b1b"/>
+${pins.map(x=>`<rect x="${x-2}" y="196" width="4" height="96" fill="#d6a32e"/><rect x="${x-7}" y="206" width="14" height="4" fill="#e2b84a"/>`).join('')}
+<rect x="110" y="210" width="290" height="12" fill="#1d4f9e"/>
+${pins.map(x=>`<rect x="${x-7}" y="206" width="14" height="4" fill="#e2b84a"/><rect x="${x-2}" y="196" width="4" height="14" fill="#d6a32e"/>`).join('')}
+<rect x="285" y="190" width="110" height="20" fill="#0b0f0d" stroke="#444"/>
+<text x="340" y="180" text-anchor="middle" font-size="14" fill="${ink}">keep the iron off the glass</text>
+<line x1="296" y1="236" x2="258" y2="211" stroke="${ink}" stroke-width="1.5"/><text x="300" y="242" font-size="14" fill="${ink}">metal ring (pad)</text>
+<line x1="178" y1="203" x2="112" y2="124" stroke="#b9c0c4" stroke-width="5" stroke-linecap="round"/>
+<line x1="112" y1="124" x2="62" y2="64" stroke="#55606b" stroke-width="16" stroke-linecap="round"/>
+<text x="136" y="96" font-size="14" fill="${ink}">iron touches the pin</text><text x="136" y="114" font-size="14" fill="${ink}">and the ring together</text>
+<line x1="189" y1="203" x2="330" y2="132" stroke="#9aa1a6" stroke-width="3" stroke-linecap="round"/>
+<text x="318" y="112" font-size="14" fill="${ink}">solder from</text><text x="318" y="128" font-size="14" fill="${ink}">the other side</text>`;
+  const cells=[['good','Good','smooth cone, ring covered'],['ball','Ball on the pin','add flux, reheat'],['thin','Too little','add a bit more'],['bridge','Bridge','wick it away']];
+  let R=`<text x="630" y="22" text-anchor="middle" font-size="16" font-weight="700" fill="${ink}">What a joint should look like</text>`;
+  cells.forEach(([k,t,sub],n)=>{
+    const cx=545+(n%2)*180, oy=40+Math.floor(n/2)*165, py=oy+80, S='fill="#c3c8cc" stroke="#8e959a"';
+    const xs=k==='bridge'?[cx-16,cx+16]:[cx];
+    R+=`<rect x="${cx-60}" y="${py}" width="120" height="10" fill="#1d4f9e"/>`;
+    R+=xs.map(x=>`<rect x="${x-2}" y="${py-38}" width="4" height="66" fill="#d6a32e"/><rect x="${x-11}" y="${py-3}" width="22" height="3" fill="#e2b84a"/>`).join('');
+    if(k==='good')R+=`<path d="M${cx-12},${py-3} Q${cx-4},${py-6} ${cx-3},${py-24} L${cx+3},${py-24} Q${cx+4},${py-6} ${cx+12},${py-3} Z" ${S}/>`;
+    if(k==='ball')R+=`<circle cx="${cx}" cy="${py-22}" r="10" ${S}/>`;
+    if(k==='thin')R+=`<path d="M${cx-5},${py-3} Q${cx-2},${py-4} ${cx-2},${py-10} L${cx+2},${py-10} Q${cx+2},${py-4} ${cx+5},${py-3} Z" ${S}/>`;
+    if(k==='bridge')R+=`<ellipse cx="${cx}" cy="${py-9}" rx="27" ry="10" ${S}/>`;
+    R+=`<text x="${cx}" y="${oy+118}" text-anchor="middle" font-size="14" font-weight="700" fill="${k==='good'?'#1f9a57':ink}">${t}</text><text x="${cx}" y="${oy+136}" text-anchor="middle" font-size="13" fill="${ink}">${sub}</text>`;
+  });
+  return `<svg class="board" viewBox="0 0 820 370" role="img" aria-label="Soldering setup and examples of good and bad joints" font-family="Barlow,sans-serif" style="color:var(--ink)">${L}<line x1="440" y1="30" x2="440" y2="350" stroke="${ink}" stroke-opacity=".2"/>${R}</svg>`;
+}
+
 /* ---------- Render ---------- */
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const codeBox=(x)=>`<div class="code"><header>${x.file?`<b>${esc(x.file)}</b>`:''}<span class="where ${W[x.where][1]}">${W[x.where][0]}</span><button class="copy" type="button" data-k="${x.key}">Copy</button></header><pre><code>${C[x.key]}</code></pre></div>`;
@@ -611,7 +664,9 @@ for(const s of STAGES){
   const ids=[];
   let wl='';
   const sw=WIRES.filter(w=>w.s===s.n);
-  if(s.n>=1){
+  if(s.fig){
+    wl=`<div class="wiring"><figure class="fig"><div class="scroll">${s.fig()}</div><figcaption>${s.cap}</figcaption></figure><div class="wires"><h3>${s.kitT}</h3><p>${s.kitP}</p><ul class="wl">${s.kit.map(t=>`<li><label style="cursor:default"><span></span><span class="sw" style="background:var(--gold);height:14px"></span><span><b>${t}</b></span></label></li>`).join('')}</ul></div></div>`;
+  }else if(s.n>=1){
     const cap=s.n===1?'The Pico seated across the centre gap, USB hanging off the row-1 end. No wires yet.':'New jumpers are bright; earlier ones are faded. Hover a wire in the list to find it.';
     wl=`<div class="wiring"><figure class="fig"><div class="scroll">${board(s.n)}</div><figcaption>${cap}</figcaption></figure>`;
     if(sw.length){
