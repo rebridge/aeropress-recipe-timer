@@ -183,7 +183,7 @@ const WIRES = [
   {id:'r2',s:2,c:'#2a2a2a',a:['j',3],b:['T-',2],from:'Pico GND',to:'top − rail',sub:'M-M · j3 → − rail · pin 38'},
   {id:'r3',s:2,c:'#d7322b',a:['T+',28],b:['B+',28],from:'Top + rail',to:'bottom + rail',sub:'M-M bridge at row 28'},
   {id:'r4',s:2,c:'#2a2a2a',a:['T-',30],b:['B-',30],from:'Top − rail',to:'bottom − rail',sub:'M-M bridge at row 30'},
-  {id:'b1',s:2,c:'#2a2a2a',m:'enc',p:4,b:['B-',19],from:'Encoder GND',to:'bottom − rail',sub:'M-F'},
+  {id:'b1',s:2,c:'#2a2a2a',m:'enc',p:4,b:['B-',20],from:'Encoder GND',to:'bottom − rail',sub:'M-F'},
   {id:'b2',s:2,c:'#d7322b',m:'enc',p:3,b:['B+',18],from:'Encoder +',to:'bottom + rail',sub:'M-F · 3.3 V, never 5 V'},
   {id:'b3',s:2,c:'#f08a24',m:'enc',p:2,b:['a',16],from:'Encoder SW',to:'a16',sub:'M-F · GP12 · pin 16'},
   {id:'z1',s:3,c:'#2a2a2a',m:'buz',p:2,b:['B-',24],from:'Buzzer −',to:'bottom − rail',sub:'M-F'},
@@ -459,7 +459,6 @@ const STAGES = [
    {id:'buz',t:'Check the buzzer is passive',b:`<p>A module marked <b>KY-006</b> is passive (good); <b>KY-012</b> is active (it only makes one tone). A bare buzzer: passive ones show a green circuit board underneath, active ones are sealed in black. If the listing says <b>"low level trigger"</b>, note it: you'll flip one setting in milestone 3.</p>`},
    {id:'enc',t:'Check the encoder',b:`<p>Five pins: CLK, DT, SW, +, GND. Push the shaft: it should click down like a button. Press the knob cap onto the D-shaped shaft.</p>`},
    {id:'jump',t:'Sort your jumpers',b:`<p>You need <b>4 male-to-male</b> (power rails) and <b>12 male-to-female</b> (module pins to the breadboard). Keep <b>red for 3.3 V and black for ground</b> every time. Then a wrong-colour wire stands out at a glance.</p>`},
-   {id:'rails',t:'Look at the breadboard\'s power rails',b:`<p>On some 830-hole boards the red and blue lines break halfway along, around row 30. That means the rails are split into two halves. This plan only uses rails in rows 1–30, so it doesn't matter here, but it's worth knowing. With a multimeter, use continuity mode: a beep from row 1 to row 60 on the same rail means it runs the whole length.</p>`},
    {id:'thonny',t:'Install Thonny',b:`<p>From <a href="https://thonny.org">thonny.org</a>, version 4.1 or newer. It's the editor and the connection to the Pico in one.</p>`},
    {id:'uf2',t:'Download MicroPython for the Pico 2 W',b:`<p>At <a href="https://micropython.org/download/RPI_PICO2_W/">micropython.org/download/RPI_PICO2_W</a>, get the latest stable <code>.uf2</code>. It must be the <b>Pico 2 W</b> build: the Pico 1 and non-W builds won't run Wi-Fi or the onboard LED correctly.</p>`},
    {id:'drv',t:'Download the display driver',b:`<ul><li><b>SH1106:</b> <code>sh1106.py</code> from <a href="https://github.com/robert-hh/SH1106">github.com/robert-hh/SH1106</a></li><li><b>SSD1306:</b> <code>ssd1306.py</code> from <a href="https://github.com/micropython/micropython-lib/tree/master/micropython/drivers/display/ssd1306">micropython-lib</a> (or install it from Thonny later)</li></ul><p>Save it in <code>firmware/lib/</code> in this repo.</p>`},
@@ -482,7 +481,7 @@ const STAGES = [
 
  {id:'button',n:2,title:'Power rails + button',learn:'Power rails, pull-up resistors, active-low inputs, debouncing.',
   steps:[
-   {id:'rails',t:'Unplug, then lay the power rails',b:`<p>Wires 1–4 in the list. 3.3 V comes from <b>row 5</b> on the h side (pin 36) and ground from <b>row 3</b> (pin 38). The two long bridges carry both to the bottom rails, where the modules connect.</p><p class="warn"><b>Leave rows 1, 2 and 4 on the h side empty.</b> Rows 1–2 are VBUS and VSYS (5 V, which damages the Pico's pins). Row 4 is 3V3_EN: grounding it switches the 3.3 V off.</p>`},
+   {id:'rails',t:'Unplug, then lay the power rails',b:`<p>Wires 1–4 in the list. 3.3 V comes from <b>row 5</b> on the h side (pin 36) and ground from <b>row 3</b> (pin 38). The two long bridges carry both to the bottom rails, where the modules connect.</p><p>On the 400-point board each rail runs the full length with no break, and its holes come in groups of five, so they don't line up exactly with the numbered rows. Any hole on the right rail works; the diagram shows the nearest one.</p><p class="warn"><b>Leave rows 1, 2 and 4 on the h side empty.</b> Rows 1–2 are VBUS and VSYS (5 V, which damages the Pico's pins). Row 4 is 3V3_EN: grounding it switches the 3.3 V off.</p>`},
    {id:'meter',t:'Measure the rails (if you have a multimeter)',b:`<p>Plug in USB. DC volts, black probe in the bottom − rail, red in the bottom + rail: about <b>3.3 V</b>. If you read about 5 V, unplug now and recheck wire 1.</p>`},
    {id:'wire',t:'Wire the encoder\'s power and button',b:`<p>Unplug, then wires 5–7. The encoder's + goes to the + rail, which is 3.3 V. CLK and DT wait until milestone 5.</p>`},
    {id:'read',t:'Read the pin by hand',b:`<p><b>Pull-up:</b> inside the Pico, a resistor of about 50 kΩ ties GP12 to 3.3 V, so it reads 1. Pressing connects the pin to ground, so it reads 0. <b>Pressed = 0.</b></p>`,code:[code('','repl','readBtn')]},
@@ -533,7 +532,7 @@ const PY=470;
 function boardBase(){
   let h='';
   for(const c of 'jihgfedcba')for(let r=1;r<=30;r++)h+=`M${X(r)-3},${CY[c]-3}h6v6h-6z`;
-  for(const c of ['T-','T+','B+','B-'])for(let r=1;r<=30;r++)h+=`M${X(r)-3},${CY[c]-3}h6v6h-6z`;
+  for(const c of ['T-','T+','B+','B-'])for(let r=2;r<=30;r++)if((r-1)%6)h+=`M${X(r)-3},${CY[c]-3}h6v6h-6z`;
   let lab='';
   for(const c of 'jihgfedcba')lab+=`<text x="32" y="${CY[c]+4}" text-anchor="middle">${c}</text>`;
   for(const r of [1,5,10,15,20,25,30])lab+=`<text x="${X(r)}" y="84" text-anchor="middle">${r}</text>`;
@@ -543,8 +542,7 @@ function boardBase(){
 <line x1="44" y1="364" x2="780" y2="364" stroke="#d7322b" stroke-width="2"/><line x1="44" y1="410" x2="780" y2="410" stroke="#2f6fd6" stroke-width="2"/>
 <g font-family="Barlow,sans-serif" font-size="14" font-weight="700"><text x="26" y="39" fill="#2f6fd6">−</text><text x="26" y="61" fill="#d7322b">+</text><text x="26" y="381" fill="#d7322b">+</text><text x="26" y="403" fill="#2f6fd6">−</text></g>
 <path d="${h}" fill="#5d574b"/>
-<g font-family="Barlow,sans-serif" font-size="12" fill="#6f685a">${lab}</g>
-<text x="786" y="216" font-family="Barlow,sans-serif" font-size="12" fill="#6f685a" text-anchor="end">→ row 63</text>`;
+<g font-family="Barlow,sans-serif" font-size="12" fill="#6f685a">${lab}</g>`;
 }
 function pico(lit){
   const pads=[];for(let r=1;r<=20;r++){pads.push(`<rect x="${X(r)-5}" y="${CY.h-5}" width="10" height="10" rx="2"/>`,`<rect x="${X(r)-5}" y="${CY.c-5}" width="10" height="10" rx="2"/>`)}
@@ -620,7 +618,7 @@ for(const s of STAGES){
     }
     wl+='</div>';
   }else{
-    wl=`<div class="wiring"><figure class="fig"><div class="scroll">${board(0)}</div><figcaption>Your empty board, with the Pico's spot marked. Modules stay off the board and connect with male-to-female jumpers.</figcaption></figure><div class="wires"><h3>On the bench now</h3><p>Everything you need, all here:</p><ul class="wl">${['Raspberry Pi Pico 2 WH','Micro-USB cable (came with the Pico)','1.3" I2C OLED (4-pin)','KY-040 rotary encoder','Passive buzzer module','830-hole breadboard','M-M and M-F jumpers'].map(t=>`<li><label style="cursor:default"><span></span><span class="sw" style="background:var(--gold);height:14px"></span><span><b>${t}</b></span></label></li>`).join('')}</ul></div></div>`;
+    wl=`<div class="wiring"><figure class="fig"><div class="scroll">${board(0)}</div><figcaption>Your empty 400-point board (30 rows), with the Pico's spot marked. Modules stay off the board and connect with male-to-female jumpers.</figcaption></figure><div class="wires"><h3>On the bench now</h3><p>Everything you need, all here:</p><ul class="wl">${['Raspberry Pi Pico 2 WH','Micro-USB cable (came with the Pico)','1.3" I2C OLED (4-pin)','KY-040 rotary encoder','Passive buzzer module','400-point breadboard (30 rows)','M-M and M-F jumpers'].map(t=>`<li><label style="cursor:default"><span></span><span class="sw" style="background:var(--gold);height:14px"></span><span><b>${t}</b></span></label></li>`).join('')}</ul></div></div>`;
   }
   const steps=s.steps.map(st=>{
     const id=s.id+'-'+st.id;ids.push(id);
