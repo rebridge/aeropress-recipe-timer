@@ -200,10 +200,10 @@ while True:
     if page > max_page(today):
         page = max_page(today)
 
-    # ---- network (never while brewing; never blocks) --------------------------
+    # ---- network (never while brewing or on the Brew page) ---------------------
     if wifi:
         wifi.poll(now)
-        feed.poll(now, allowed=wifi.ok() and not brewing)
+        feed.poll(now, allowed=wifi.ok() and not brewing and page != BREW)
 
     # ---- screen -----------------------------------------------------------------
     if not asleep:

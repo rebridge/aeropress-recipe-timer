@@ -26,7 +26,9 @@ This folder is a complete copy: upload *either* this folder *or* `../firmware/`
   after a minute untouched, and turns back on at 06:00.
 - Each event line starts with a box showing whose calendar it's from (the tags
   set in `kitchen-feed/.env`). An event on both calendars shows once, with both tags.
-- The Pico gets new data every 10 minutes, and never while a brew is running.
+- The Pico gets new data every 10 minutes (a few milliseconds on the home
+  network), never while brewing or on the Brew page. If the server doesn't
+  answer, it tries again after 30 s, then less often, up to every 10 minutes.
   If the data is over 2 hours old the screen says "offline". Brewing works
   without Wi-Fi.
 
@@ -51,7 +53,7 @@ This folder is a complete copy: upload *either* this folder *or* `../firmware/`
 | `recipe.py` | yes | The steps and times, same as `public/app.js` |
 | `ui.py` | yes | Draws the brew screens |
 | `dash.py` | yes | Draws the day screens (weather + events) |
-| `net.py` | yes | Wi-Fi and fetching `kitchen.json` a step at a time, so beeps never stall |
+| `net.py` | yes | Wi-Fi, and fetching `kitchen.json` with a 2 s limit |
 | `inputs.py` | yes | Debounced button with short/long press, rotary encoder |
 | `sound.py` | yes | Non-blocking beeps and tunes |
 | `display.py` | yes | Picks the OLED driver; set `CHIP` to yours |
