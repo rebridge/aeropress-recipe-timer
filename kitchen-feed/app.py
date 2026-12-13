@@ -27,6 +27,7 @@ import os
 import threading
 import time
 import traceback
+import unicodedata
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -140,6 +141,37 @@ def get_weather():
     return {"days": days, "now_t": round(now_t) if now_t is not None else None}
 
 
+# The Pico's built-in 8x8 font only has plain ASCII, and MicroPython draws each
+# UTF-8 byte as its own glyph, so one curly apostrophe (what an iPhone types for
+# ') becomes three blank cells. Titles go out as ASCII: typographic punctuation
+# becomes its plain version, accents come off, emoji and the like are dropped.
+PLAIN = str.maketrans({
+    "\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'", "\u2032": "'",
+    "\u02bc": "'", "\u00b4": "'", "\u201c": '"', "\u201d": '"', "\u201e": '"',
+    "\u201f": '"', "\u2033": '"', "\u00ab": '"', "\u00bb": '"', "\u2010": "-",
+    "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2015": "-",
+    "\u2212": "-", "\u2026": "...", "\u2022": "*", "\u00b7": "-", "\u00d7": "x",
+    "\u00a0": " ", "\u2009": " ", "\u202f": " ", "\u200b": "", "\u00df": "ss",
+    "\u00e6": "ae", "\u00c6": "AE", "\u00f8": "o", "\u00d8": "O", "\u0153": "oe",
+    "\u0152": "OE", "\u0142": "l", "\u0141": "L",
+})
+
+
+def screen_text(s):
+    """Text the 8x8 font can draw: printable ASCII only, spaces collapsed."""
+    s = unicodedata.normalize("NFKD", s.translate(PLAIN))
+    out = []
+    for ch in s:
+        if " " <= ch <= "~":
+            out.append(ch)
+        elif ch.isspace():
+            out.append(" ")
+        elif ch.isalnum():
+            out.append("?")                  # a letter we can't show: mark its place
+        # else: accents (now separate marks), emoji, symbols: leave out
+    return " ".join("".join(out).split())
+
+
 def to_local(v):
     """An ICS start/end -> (aware local datetime, is_all_day)."""
     if isinstance(v, dt.datetime):
@@ -165,7 +197,7 @@ def get_calendar(url):
             e = s + ev.decoded("DURATION")
         else:
             e = s + (dt.timedelta(days=1) if all_day else dt.timedelta(0))
-        title = " ".join(str(ev.get("SUMMARY", "")).split()) or "(busy)"
+        title = screen_text(str(ev.get("SUMMARY", ""))) or "(busy)"
         out.append((s, e, all_day, title[:TITLE_MAX]))
     return out
 
