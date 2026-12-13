@@ -2,13 +2,13 @@
 from machine import Pin, PWM
 import time
 
-QUIET = 0       # 65535 if your module says "low level trigger"
+QUIET = 65535   # low-level trigger module: pin held HIGH = silent (use 0 for S/+/− modules)
 LOUD = 32768    # 50% duty is loudest for a piezo
 
 
 class Sound:
     def __init__(self, pin=15):
-        self.pwm = PWM(Pin(pin))
+        self.pwm = PWM(Pin(pin, Pin.OUT, value=1))   # start HIGH so it never squawks
         self.pwm.duty_u16(QUIET)
         self.queue = []     # (freq_hz, ms) pairs; freq 0 = rest
         self.until = 0      # ticks_ms when the current note ends
