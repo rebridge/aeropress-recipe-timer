@@ -1,7 +1,7 @@
 # kitchen-feed
 
 The weather and the family calendars as one small JSON file, for the kitchen
-timer's day screens ([`../firmware/`](../firmware/)). It runs on the home
+timer's day screens ([`../firmware-kitchen/`](../firmware-kitchen/)). It runs on the home
 server and fetches in the background:
 
 - the [Open-Meteo](https://open-meteo.com/) forecast (no API key needed), every 30 min
