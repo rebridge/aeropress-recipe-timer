@@ -415,12 +415,12 @@ function build3D() {
   const RX = (r) => (r - 15.5) * P254;                        // row 1..30 -> x
   const COLZ = { a: 0, b: 1, c: 2, d: 3, e: 4, f: 7, g: 8, h: 9, i: 10, j: 11 };
   const CZ = (c) => (5.5 - COLZ[c]) * P254;                   // a at the front (+z), j at the back
-  const RAILZ = { 'T-': -22.2, 'T+': -19.66, 'B+': 19.66, 'B-': 22.2 };
+  const RAILZ = { 'T-': -22.2, 'T+': -19.66, 'B-': 19.66, 'B+': 22.2 };
   const hole = (c, r) => new T.Vector3(RX(r), BBT, RAILZ[c] !== undefined ? RAILZ[c] : CZ(c));
   const holeOf = (h) => { const m = /^([a-j]|[TB][+-])(\d+)$/.exec(h); return hole(m[1], +m[2]); };
   add(bbG, box(82.5, 8.5, 54.5), mat('#efece4', 0.75), 0, 2 + 4.25, 0);
   add(bbG, box(82.5, 0.3, 2.6), mat('#dad5c8', 0.8), 0, BBT + 0.02, 0);   // centre gap
-  for (const [z, c] of [[-23.6, '#2f6fd6'], [-18.3, '#d7322b'], [18.3, '#d7322b'], [23.6, '#2f6fd6']]) add(bbG, box(78, 0.12, 0.45), mat(c, 0.6), 0, BBT + 0.07, z);
+  for (const [z, c] of [[-23.6, '#2f6fd6'], [-18.3, '#d7322b'], [18.3, '#2f6fd6'], [23.6, '#d7322b']]) add(bbG, box(78, 0.12, 0.45), mat(c, 0.6), 0, BBT + 0.07, z);
   const holeM = new T.InstancedMesh(box(0.9, 0.1, 0.9), mat('#4a463e', 0.9), 400); let hn = 0;
   for (let r = 1; r <= 30; r++) for (const c of 'abcdefghij') { dm.position.copy(hole(c, r)); dm.position.y += 0.03; dm.rotation.set(0, 0, 0); dm.updateMatrix(); holeM.setMatrixAt(hn++, dm.matrix); }
   for (const c of ['T-', 'T+', 'B+', 'B-']) for (let r = 2; r <= 30; r++) if ((r - 1) % 6) { dm.position.copy(hole(c, r)); dm.position.y += 0.03; dm.updateMatrix(); holeM.setMatrixAt(hn++, dm.matrix); }
