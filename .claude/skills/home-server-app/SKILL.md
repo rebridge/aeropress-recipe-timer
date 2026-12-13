@@ -40,6 +40,7 @@ description: Conventions for building web apps the user self-hosts on their home
 | App | Host port | Path |
 |---|---|---|
 | aeropress-recipe-timer | 8787 | /aeropress |
+| kitchen-feed (dell; also on the LAN IP for the Pico) | 8795 | /kitchen |
 
 ---
 _Claude was used in the writing of this skill._

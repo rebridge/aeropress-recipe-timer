@@ -1,0 +1,18 @@
+services:
+  kitchen-feed:
+    build: .
+    image: kitchen-feed:latest
+    container_name: kitchen-feed
+    restart: unless-stopped
+    env_file: .env
+    # 127.0.0.1 is for `tailscale serve` (the home dashboard tile).
+    # LAN_IP is so the Pico can reach it: the Pico can't join the tailnet.
+    ports:
+      - "127.0.0.1:8795:8000"
+      - "${LAN_IP:?set LAN_IP in .env}:8795:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true

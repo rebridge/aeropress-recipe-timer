@@ -32,3 +32,11 @@ def big(d, s, x, y, scale=4):
                 if _glyph.pixel(col, row):
                     d.fill_rect(x + col * scale, y + row * scale, scale, scale, 1)
         x += 8 * scale
+
+
+def power(d, on):
+    """Screen on or off. Off draws almost nothing and can't burn in."""
+    if on:
+        d.poweron()
+    else:
+        d.poweroff()
