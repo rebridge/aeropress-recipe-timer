@@ -132,7 +132,7 @@ button:focus-visible{outline:3px solid #2f6fb5;outline-offset:2px}
 <tr><th><span class="dot" style="background:#e0663a"></span>GP12 · SW<small>knob button, active-low</small></th><td id="pSW">1 released</td></tr>
 <tr><th><span class="dot" style="background:#8b5cc7"></span>GP10 / GP11<small>encoder CLK / DT</small></th><td id="pQ">1 / 1</td></tr>
 <tr><th>Encoder count<small>turning sets the volume</small></th><td id="pEnc">0 · vol 6</td></tr>
-<tr><th><span class="dot" style="background:#c2417f"></span>GP15 · PWM<small>buzzer: frequency is pitch, duty is volume</small></th><td id="pPWM">idle</td></tr>
+<tr><th><span class="dot" style="background:#c2417f"></span>GP15 · PWM<small>buzzer: idles HIGH, LOW pulses sound it</small></th><td id="pPWM">idle</td></tr>
 <tr><th><span class="dot" style="background:#3b82c4"></span>GP4 / GP5 · I2C0<small>OLED at 0x3C, 1 KB per full frame</small></th><td id="pI2C">0 frames/s</td></tr>
 <tr><th>State machine<small>timer.py</small></th><td id="pState">idle</td></tr>
 </tbody></table>
@@ -178,11 +178,11 @@ const WIRING = [
   { mod: 'enc', i: 2, pin: 16, gp: 'GP12', to: 'SW', role: 'push button', col: '#e0663a', hole: 'a16' },
   { mod: 'enc', i: 1, pin: 36, gp: '3V3', to: '+', role: '3.3 V power', col: '#d23c3c', hole: 'B+18' },
   { mod: 'enc', i: 0, pin: 38, gp: 'GND', to: 'GND', role: 'ground', col: '#3d3d42', hole: 'B-20' },
-  { mod: 'buz', i: 0, pin: 20, gp: 'GP15', to: 'S', role: 'PWM tone', col: '#c2417f', hole: 'a20' },
-  { mod: 'buz', i: 1, pin: 36, gp: '3V3', to: '+', role: '3.3 V power', col: '#d23c3c', hole: 'B+23' },
-  { mod: 'buz', i: 2, pin: 38, gp: 'GND', to: '−', role: 'ground', col: '#3d3d42', hole: 'B-24' }
+  { mod: 'buz', i: 1, pin: 20, gp: 'GP15', to: 'I/O', role: 'PWM tone, LOW = on', col: '#c2417f', hole: 'a20' },
+  { mod: 'buz', i: 2, pin: 36, gp: '3V3', to: 'VCC', role: '3.3 V power', col: '#d23c3c', hole: 'B+24' },
+  { mod: 'buz', i: 0, pin: 38, gp: 'GND', to: 'GND', role: 'ground', col: '#3d3d42', hole: 'B-23' }
 ];
-const MODNAME = { oled: '1.3″ OLED', enc: 'KY-040 encoder', buz: 'Passive buzzer' };
+const MODNAME = { oled: '1.3″ OLED', enc: 'KY-040 encoder', buz: 'Buzzer module' };
 const HL = { hover: null, pin: null };
 const lit = () => HL.hover || (HL.pin !== null ? [HL.pin] : null);
 
@@ -395,7 +395,7 @@ function build3D() {
   const encP = pinsOf(33, 6.5, 5, 25, 19);               // GND + SW DT CLK
   add(modG, cyl(6, 6, 8), black, 33, 29, 19);            // buzzer
   add(modG, box(14, 1.6, 18), pcbDark, 33, 24.2, 20);
-  const buzP = pinsOf(33, 27.5, 3, 23.5, 18);            // S + -
+  const buzP = pinsOf(33, 27.5, 3, 23.5, 18);            // GND I/O VCC
   nut.rotation.y = Math.PI / 6;
 
   // Knob (KY-040 cap): turns in 18 degree detents, dips when pressed
@@ -528,7 +528,7 @@ function build3D() {
     { h: 'Lid', s: 'cut-outs for screen, shaft and grille', p: [-50, 36, 24], g: 'lid', w: null },
     { h: '1.3″ OLED (SH1106)', s: 'I2C at 0x3C on GP4 / GP5', p: [-37.5, 31, 4], g: 'mod', w: [0, 1, 2, 3] },
     { h: 'KY-040 rotary encoder', s: 'CLK GP10 · DT GP11 · SW GP12', p: [42.5, 26, -10], g: 'mod', w: [4, 5, 6, 7, 8] },
-    { h: 'Passive buzzer', s: 'PWM tone on GP15', p: [40, 24, 24], g: 'mod', w: [9, 10, 11] },
+    { h: 'Buzzer module', s: 'low-level trigger · I/O on GP15', p: [40, 24, 24], g: 'mod', w: [9, 10, 11] },
     { h: 'Raspberry Pi Pico 2 W', s: 'RP2350 · rows 1–20, pins in c and h', p: [-6, 14, -10.5], g: 'pico', w: ALL },
     { h: '400-point breadboard', s: '30 rows · rails run the full length', p: [30, 10.5, 24], g: 'bb', w: null },
     { h: 'Micro-USB cable', s: '5 V power and data', p: [-50, 16, 0], g: 'pico', w: null },
@@ -685,7 +685,7 @@ function drawLA(n) {
       for (const p of SIG[k]) { if (p.t <= t0 || p.t > n) continue; const x = X(p.t); lx.lineTo(x, cur ? hi : lo); cur = p.v; lx.lineTo(x, cur ? hi : lo); }
       lx.lineTo(X(n), cur ? hi : lo); lx.stroke();
     } else {
-      lx.beginPath(); lx.moveTo(L, lo); lx.lineTo(X(n), lo); lx.stroke();
+      lx.beginPath(); lx.moveTo(L, hi); lx.lineTo(X(n), hi); lx.stroke();   // idles HIGH: low-level trigger
       for (const p of PWM) {
         if (p.t1 < t0 || p.t0 > n) continue;
         const a = X(Math.max(p.t0, t0)), b = X(Math.min(p.t1, n)); if (b - a < 0.5) continue;

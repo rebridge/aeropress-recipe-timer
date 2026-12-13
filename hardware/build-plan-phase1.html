@@ -186,9 +186,9 @@ const WIRES = [
   {id:'b1',s:2,c:'#2a2a2a',m:'enc',p:4,b:['B-',20],from:'Encoder GND',to:'bottom − rail',sub:'M-F'},
   {id:'b2',s:2,c:'#d7322b',m:'enc',p:3,b:['B+',18],from:'Encoder +',to:'bottom + rail',sub:'M-F · 3.3 V, never 5 V'},
   {id:'b3',s:2,c:'#f08a24',m:'enc',p:2,b:['a',16],from:'Encoder SW',to:'a16',sub:'M-F · GP12 · pin 16'},
-  {id:'z1',s:3,c:'#2a2a2a',m:'buz',p:2,b:['B-',24],from:'Buzzer −',to:'bottom − rail',sub:'M-F'},
-  {id:'z2',s:3,c:'#d7322b',m:'buz',p:1,b:['B+',23],from:'Buzzer + (middle pin)',to:'bottom + rail',sub:'M-F'},
-  {id:'z3',s:3,c:'#9a6532',m:'buz',p:0,b:['a',20],from:'Buzzer S (signal)',to:'a20',sub:'M-F · GP15 · pin 20'},
+  {id:'z1',s:3,c:'#2a2a2a',m:'buz',p:0,b:['B-',23],from:'Buzzer GND',to:'bottom − rail',sub:'M-F'},
+  {id:'z2',s:3,c:'#d7322b',m:'buz',p:2,b:['B+',24],from:'Buzzer VCC',to:'bottom + rail',sub:'M-F · 3.3 V'},
+  {id:'z3',s:3,c:'#9a6532',m:'buz',p:1,b:['a',20],from:'Buzzer I/O (middle pin)',to:'a20',sub:'M-F · GP15 · pin 20'},
   {id:'o1',s:4,c:'#2a2a2a',m:'oled',p:0,b:['B-',3],from:'OLED GND',to:'bottom − rail',sub:'M-F'},
   {id:'o2',s:4,c:'#d7322b',m:'oled',p:1,b:['B+',4],from:'OLED VCC',to:'bottom + rail',sub:'M-F'},
   {id:'o3',s:4,c:'#e9c51a',m:'oled',p:2,b:['a',7],from:'OLED SCL',to:'a7',sub:'M-F · GP5 · pin 7'},
@@ -269,22 +269,26 @@ while True:
         led.toggle()
     time.sleep_ms(1)`,
 toneRepl:`from machine import Pin, PWM
-b = PWM(Pin(15))
+<span class="c"># Low-level trigger module: the pin HIGH is silent, LOW turns the buzzer on.</span>
+b = PWM(Pin(15, Pin.OUT, value=1))
+b.duty_u16(65535)    <span class="c"># always HIGH: silent</span>
 b.freq(880)          <span class="c"># A5</span>
 b.duty_u16(32768)    <span class="c"># 50% duty: on, loudest</span>
 b.freq(2700)         <span class="c"># most piezos are loudest around 2–4 kHz</span>
-b.duty_u16(3000)     <span class="c"># shorter pulses: quieter</span>
-b.duty_u16(0)        <span class="c"># off</span>`,
+b.duty_u16(62000)    <span class="c"># mostly HIGH, short LOW pulses: quieter</span>
+b.freq(440)          <span class="c"># a different pitch? Then it's passive (good)</span>
+b.duty_u16(65535)    <span class="c"># off</span>`,
 sound:`<span class="c"># sound.py: beeps and tunes that never block the main loop</span>
 from machine import Pin, PWM
 import time
 
-QUIET = 0       <span class="c"># 65535 if your module says "low level trigger"</span>
-LOUD = 32768    <span class="c"># 50% duty is loudest for a piezo</span>
+QUIET = 65535   <span class="c"># low-level trigger module: pin held HIGH = silent</span>
+LOUD = 32768    <span class="c"># 50% duty is loudest, and the same either way up</span>
+<span class="c"># A module without "low level trigger" (S / + / −, no transistor) uses QUIET = 0</span>
 
 class Sound:
     def __init__(self, pin=15):
-        self.pwm = PWM(Pin(pin))
+        self.pwm = PWM(Pin(pin, Pin.OUT, value=1))   <span class="c"># start HIGH so it never squawks</span>
         self.pwm.duty_u16(QUIET)
         self.queue = []     <span class="c"># (freq_hz, ms) pairs; freq 0 = rest</span>
         self.until = 0      <span class="c"># ticks_ms when the current note ends</span>
@@ -456,7 +460,7 @@ const STAGES = [
  {id:'prep',n:0,title:'Bench check',learn:'Check every part, get the software ready, set up your bench.',
   steps:[
    {id:'oled',t:'Check the OLED',b:`<p>It should have <b>4 pins</b> labelled GND, VCC, SCL, SDA, in some order. Write down the order on <i>your</i> board, because you'll wire by the labels, not by position. Then find the driver chip in the listing: 1.3" modules are almost always <b>SH1106</b> and 0.96" ones are usually <b>SSD1306</b>. Milestone 4 needs to know which.</p>`},
-   {id:'buz',t:'Check the buzzer is passive',b:`<p>A module marked <b>KY-006</b> is passive (good); <b>KY-012</b> is active (it only makes one tone). A bare buzzer: passive ones show a green circuit board underneath, active ones are sealed in black. If the listing says <b>"low level trigger"</b>, note it: you'll flip one setting in milestone 3.</p>`},
+   {id:'buz',t:'Check the buzzer',b:`<p>The plan is written for the blue 3-pin module labelled <b>GND, I/O, VCC</b> and marked <b>低电平触发</b> ("low-level trigger"). It has a small transistor, so the buzzer sounds when I/O is pulled <b>LOW</b> and stays quiet when it's HIGH. Milestone 3's code is set up for that. It needs to be <b>passive</b> to play different notes: you'll confirm that with the first tone in milestone 3 (an active one plays the same pitch whatever frequency you set).</p>`},
    {id:'enc',t:'Check the encoder',b:`<p>Five pins: CLK, DT, SW, +, GND. Push the shaft: it should click down like a button. Press the knob cap onto the D-shaped shaft.</p>`},
    {id:'jump',t:'Sort your jumpers',b:`<p>You need <b>4 male-to-male</b> (power rails) and <b>12 male-to-female</b> (module pins to the breadboard). Keep <b>red for 3.3 V and black for ground</b> every time. Then a wrong-colour wire stands out at a glance.</p>`},
    {id:'thonny',t:'Install Thonny',b:`<p>From <a href="https://thonny.org">thonny.org</a>, version 4.1 or newer. It's the editor and the connection to the Pico in one.</p>`},
@@ -493,13 +497,13 @@ const STAGES = [
 
  {id:'beep',n:3,title:'Beep',learn:'PWM: frequency sets the pitch, duty cycle sets the volume, and timing that doesn\'t block.',
   steps:[
-   {id:'wire',t:'Unplug, then wire the buzzer',b:`<p>Wires 8–10. Many 3-pin modules have <b>S</b> on one side, <b>+</b> in the middle and <b>−</b> on the other side. Go by the labels on your board.</p>`},
+   {id:'wire',t:'Unplug, then wire the buzzer',b:`<p>Wires 8–10, going by the labels on the module: <b>GND</b> to the bottom − rail, <b>VCC</b> to the bottom + rail (3.3 V), and the middle pin, <b>I/O</b>, to <b>a20</b> (GP15).</p><p>This module is <b>low-level trigger</b>: the buzzer sounds when I/O is LOW. So the code holds the pin HIGH for silence and sets <code>QUIET = 65535</code>. If it ever hums nonstop, the pin is sitting LOW.</p>`},
    {id:'tone',t:'Make a tone by hand',b:`<p><b>PWM</b> switches the pin on and off very fast. The number of on/off cycles per second is the pitch you hear. The fraction of each cycle that's "on" (the duty cycle) sets the volume, and 50% is loudest.</p>`,code:[code('','repl','toneRepl')]},
    {id:'snd',t:'Write a sound player that doesn\'t block',b:`<p class="your"><b>Try it yourself first:</b> the main loop must never wait for a note to finish. Keep a queue of <code>(frequency, ms)</code> notes and the time the current one ends. Each <code>update()</code> starts the next note once that time has passed.</p>`,ref:[code('sound.py','pico','sound')]},
    {id:'test',t:'Button + beep together',b:`<p>The LED blinking steadily while a tune plays proves nothing is blocking.</p>`,code:[code('experiments/beep_test.py','run','beepTest')]}
   ],
   done:'A press beeps, every third press plays the finish tune, and the LED never stutters.',
-  trouble:[['Silent','Is S in a20 (GP15)? Is + on the + rail? Is <code>duty_u16</code> above 0? An active buzzer just clicks.'],['Hums or gets warm when it should be off','Your module is "low level trigger". Set <code>QUIET = 65535</code> in sound.py.'],['Quiet','At 3.3 V that\'s normal. Try 2000–4000 Hz, where most piezos are loudest.'],['LED pauses during tunes','Something is calling <code>sleep()</code> for longer than a couple of ms.']]},
+  trouble:[['Silent','Is I/O in a20 (GP15)? Is VCC on the + rail and GND on the − rail? Is <code>duty_u16</code> below 65535?'],['Hums or clicks when it should be off','The pin is LOW. Check <code>QUIET = 65535</code> in sound.py, and that the PWM starts with <code>value=1</code>.'],['Same pitch whatever the frequency','It\'s an active buzzer. Beeps still work; tunes will all sound like one note.'],['Quiet','At 3.3 V that\'s normal. Try 2000–4000 Hz, where most piezos are loudest. Volume goes up as the duty drops from 65535 toward 32768.'],['LED pauses during tunes','Something is calling <code>sleep()</code> for longer than a couple of ms.']]},
 
  {id:'screen',n:4,title:'Screen',learn:'I2C, device addresses, i2c.scan(), framebuffers.',
   steps:[
@@ -527,7 +531,7 @@ const STAGES = [
 /* ---------- Breadboard drawing ---------- */
 const P=24, X=r=>64+(r-1)*P;
 const CY={j:96,i:120,h:144,g:168,f:192,e:240,d:264,c:288,b:312,a:336,'T-':34,'T+':56,'B+':376,'B-':398};
-const MOD={oled:{x:74,pins:[104,134,164,194],lab:['GND','VCC','SCL','SDA'],s:4},enc:{x:316,pins:[344,368,392,416,440],lab:['CLK','DT','SW','+','GND'],s:2},buz:{x:548,pins:[576,600,624],lab:['S','+','−'],s:3}};
+const MOD={oled:{x:74,pins:[104,134,164,194],lab:['GND','VCC','SCL','SDA'],s:4},enc:{x:316,pins:[344,368,392,416,440],lab:['CLK','DT','SW','+','GND'],s:2},buz:{x:548,pins:[576,600,624],lab:['GND','I/O','VCC'],s:3}};
 const PY=470;
 function boardBase(){
   let h='';
@@ -618,7 +622,7 @@ for(const s of STAGES){
     }
     wl+='</div>';
   }else{
-    wl=`<div class="wiring"><figure class="fig"><div class="scroll">${board(0)}</div><figcaption>Your empty 400-point board (30 rows), with the Pico's spot marked. Modules stay off the board and connect with male-to-female jumpers.</figcaption></figure><div class="wires"><h3>On the bench now</h3><p>Everything you need, all here:</p><ul class="wl">${['Raspberry Pi Pico 2 WH','Micro-USB cable (came with the Pico)','1.3" I2C OLED (4-pin)','KY-040 rotary encoder','Passive buzzer module','400-point breadboard (30 rows)','M-M and M-F jumpers'].map(t=>`<li><label style="cursor:default"><span></span><span class="sw" style="background:var(--gold);height:14px"></span><span><b>${t}</b></span></label></li>`).join('')}</ul></div></div>`;
+    wl=`<div class="wiring"><figure class="fig"><div class="scroll">${board(0)}</div><figcaption>Your empty 400-point board (30 rows), with the Pico's spot marked. Modules stay off the board and connect with male-to-female jumpers.</figcaption></figure><div class="wires"><h3>On the bench now</h3><p>Everything you need, all here:</p><ul class="wl">${['Raspberry Pi Pico 2 WH','Micro-USB cable (came with the Pico)','1.3" I2C OLED (4-pin)','KY-040 rotary encoder','Buzzer module (GND · I/O · VCC)','400-point breadboard (30 rows)','M-M and M-F jumpers'].map(t=>`<li><label style="cursor:default"><span></span><span class="sw" style="background:var(--gold);height:14px"></span><span><b>${t}</b></span></label></li>`).join('')}</ul></div></div>`;
   }
   const steps=s.steps.map(st=>{
     const id=s.id+'-'+st.id;ids.push(id);
