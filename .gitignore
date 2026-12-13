@@ -1,1 +1,7 @@
 dist/
+# KiCad per-user and cache files
+*.kicad_prl
+fp-info-cache
+*-backups/
+_autosave-*
+*.lck

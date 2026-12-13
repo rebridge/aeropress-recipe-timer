@@ -1,0 +1,13 @@
+Ref,Qty,Part,Value / spec,Footprint,Notes
+PCB,1,This board,"70 x 40 mm, 2 layers, 1.6 mm, 1 oz",,"Order from JLCPCB or PCBWay with aeropress-timer-v1.0-gerbers.zip (you get 5)"
+U1,1,Raspberry Pi Pico 2 WH,SC1634,aeropress-timer:RaspberryPi_Pico_Socketed,"The one you already have. Plugs into the two sockets below, not soldered"
+U1 socket,2,Female header 1x20,"2.54 mm pitch, 8.5 mm tall, through-hole",(part of U1 footprint),"Search 'female header 1x20 2.54mm'. A 1x40 strip cut in half also works (you lose one pin at the cut)"
+J2,1,Right-angle male header 1x4,"2.54 mm pitch",Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal,"OLED. Snap J2, J3 and J4 off one 1x40 right-angle strip"
+J3,1,Right-angle male header 1x5,"2.54 mm pitch",Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Horizontal,Encoder (KY-040)
+J4,1,Right-angle male header 1x3,"2.54 mm pitch",Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal,Buzzer module
+R1,1,Resistor,"10 kΩ, 1/4 W axial",Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,"Pull-up for the encoder button. Optional: the firmware also turns on the Pico's own pull-up"
+C1,1,Ceramic capacitor,"100 nF (code 104), 5 mm lead spacing, 10 V or more",Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,Smooths the 3.3 V supply to the modules. Optional but recommended
+C2,1,Ceramic capacitor,"10 µF (code 106), 5 mm lead spacing, 10 V or more",Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,"Optional. A small 10 µF electrolytic also fits if you bend the legs out: long leg (+) in the round pad next to the 3.3 V trace, i.e. the LEFT hole"
+H1-H4,4,Standoff,"M3 nylon, female-female, 5-6 mm",MountingHole:MountingHole_3.2mm_M3,Holds the board above the box floor
+H1-H4,8,Screw,"M3 x 6 mm (nylon or steel)",,"4 from under the box floor, 4 from the top of the board"
+Cables,12,Jumper wire,"female-to-female Dupont, 10-15 cm",,"Your kit has M-M and M-F; these need F-F because both ends are pins. 4 for the OLED, 5 for the encoder, 3 for the buzzer"
