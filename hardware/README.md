@@ -54,6 +54,7 @@ Same recipe as the web app (James Hoffmann's Ultimate AeroPress, 11 g / 200 g / 
 - [PARTS.md](PARTS.md): what to buy and why each part was chosen
 - [BUILD-PLAN.md](BUILD-PLAN.md): software setup, wiring, and pin assignments
 - [ROADMAP.md](ROADMAP.md): milestones, each one teaching one concept
+- [build-plan-phase1.html](build-plan-phase1.html): interactive Phase 1 build plan (wiring diagrams, wire checklists and code for milestones 1–5), also published at https://claude.ai/artifact/W6GbMrW4cFonQV2qnPxKoa
 
 ## Decisions so far
 

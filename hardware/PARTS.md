@@ -11,9 +11,9 @@ spares are worth it.
 |---|---|---|---|---|
 | 1 | **Raspberry Pi Pico 2 WH** | "Raspberry Pi Pico 2 WH" | $7–9 | **W** = Wi-Fi + Bluetooth. **H** = headers (pins) pre-soldered, so it plugs straight into a breadboard with no soldering. Make sure you get the **H**. |
 | 2 | **1.3" I2C OLED, 128×64** | "1.3 inch OLED I2C SH1106" (or 0.96" SSD1306) | $5–8 | Get the **4-pin I2C** version (pins: GND, VCC, SCL, SDA), not the 7-pin SPI one. Note which chip it uses (**SH1106** or **SSD1306**), because the driver differs. |
-| 3 | **Passive piezo buzzer** | "passive buzzer module 3 pin" | $2 (pack) | Must say **passive**. An *active* buzzer can only make one fixed tone. A 3-pin module (VCC/GND/I/O) has a small transistor built in, which is gentler on the Pico's pin. |
+| 3 | **Passive piezo buzzer** | "passive buzzer module 3 pin" | $2 (pack) | Must say **passive**. An *active* buzzer can only make one fixed tone. A 3-pin module (VCC/GND/I/O) has a small transistor built in, which is gentler on the Pico's pin. Modules marked **低电平触发** ("low-level trigger") sound when I/O is LOW, so the code idles the pin HIGH. |
 | 4 | **Rotary encoder with push button** | "KY-040 rotary encoder" | $2 (pack) | A knob that clicks as you turn it and also presses down like a button. |
-| 5 | **Breadboard** | "full size breadboard 830" | $5 | A full-size board gives room to spread out. |
+| 5 | **Breadboard** | "400 point breadboard" | $5 | A 400-point (half-size, 30-row) board is all the build uses, and it keeps the device small. Kits often include both 400 and 830 boards; either works. |
 | 6 | **Jumper wires** | "dupont jumper wires male to male" | $4 | Get male-to-male *and* male-to-female (the modules have pins sticking out). Kits often include both. |
 
 **Core total: ~$26–30**
@@ -50,7 +50,7 @@ your country).
 | **1.3" I2C OLED** | Amazon, 2- or 3-packs (~$12–16) | AliExpress (~$3–4 each, 2–4 weeks) | Generic modules are fine. **Look at the pin labels in the photo:** some modules put VCC first, others GND. Wire by the labels on *your* board. |
 | **KY-040 encoder** | Amazon, 5-packs (~$8–10) | AliExpress | Many come with a knob cap. |
 | **Passive buzzer module** | Amazon, 5- or 10-packs (~$6–8) | AliExpress | Or Adafruit's small piezo (PS1240) plus a ~100 Ω resistor, as in BUILD-PLAN.md. |
-| **Breadboard + jumpers** | Amazon kits (830-hole board + M-M and M-F wires, ~$10), [Adafruit](https://www.adafruit.com/), SparkFun, Micro Center | Any electronics shop | A kit with both wire types is cheaper than buying them separately. |
+| **Breadboard + jumpers** | Amazon kits (400- and 830-point boards + M-M and M-F wires, ~$10), [Adafruit](https://www.adafruit.com/), SparkFun, Micro Center | Any electronics shop | A kit with both wire types is cheaper than buying them separately. |
 | **USB-C to micro-USB data cable** | Amazon, Micro Center, Adafruit | Anywhere | The listing should say **data** or **sync**, not just "charging". |
 
 **Shortcut for the modules:** a **"37-in-1 sensor kit"** (Elegoo, Keyestudio, Elecrow
@@ -75,7 +75,7 @@ and the ways to get one, easiest first.
 ### What the box needs
 
 - **Size:** at least about **110 × 60 mm inside**, and **30 mm or more inside height**.
-  The Pico on its headers is about 14 mm tall on the floor, and the OLED and encoder
+  The Pico on a 400-point breadboard (82 × 55 mm) is about 17 mm tall on the floor, and the OLED and encoder
   hang about 12–15 mm down from the lid.
 - **Lid thickness 3 mm or less,** so enough of the encoder's threaded bushing (M7)
   sticks through to put its nut on.
