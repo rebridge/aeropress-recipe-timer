@@ -21,6 +21,7 @@ SOUNDS = {
     "reset":  [(988, 60), (0, 30), (659, 120)],
 }
 
+time.sleep_ms(500)   # give the screen a moment to power up before talking to it
 d = display.make()
 btn = Button(12)
 snd = Sound(15)
