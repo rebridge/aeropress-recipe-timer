@@ -485,8 +485,8 @@ const STAGES = [
 
  {id:'button',n:2,title:'Power rails + button',learn:'Power rails, pull-up resistors, active-low inputs, debouncing.',
   steps:[
-   {id:'rails',t:'Unplug, then lay the power rails',b:`<p>Wires 1–4 in the list. 3.3 V comes from <b>row 5</b> on the h side (pin 36) and ground from <b>row 3</b> (pin 38). The two long bridges carry both to the bottom rails, where the modules connect.</p><p>On the 400-point board each rail runs the full length with no break, and its holes come in groups of five, so they don't line up exactly with the numbered rows. Any hole on the right rail works; the diagram shows the nearest one.</p><p class="warn"><b>Leave rows 1, 2 and 4 on the h side empty.</b> Rows 1–2 are VBUS and VSYS (5 V, which damages the Pico's pins). Row 4 is 3V3_EN: grounding it switches the 3.3 V off.</p>`},
-   {id:'meter',t:'Measure the rails (if you have a multimeter)',b:`<p>Plug in USB. DC volts, black probe in the bottom − rail, red in the bottom + rail: about <b>3.3 V</b>. If you read about 5 V, unplug now and recheck wire 1.</p>`},
+   {id:'rails',t:'Unplug, then lay the power rails',b:`<p>Wires 1–4 in the list. 3.3 V comes from <b>row 5</b> on the h side (pin 36) and ground from <b>row 3</b> (pin 38). The two long bridges carry both to the bottom rails, where the modules connect.</p><p><b>Go by the printed + and −, not by position.</b> On many boards (and in this drawing) − is the outer row on top but the inner row on the bottom, next to column a.</p><p>On the 400-point board each rail runs the full length with no break, and its holes come in groups of five, so they don't line up exactly with the numbered rows. Any hole on the right rail works; the diagram shows the nearest one.</p><p class="warn"><b>Leave rows 1, 2 and 4 on the h side empty.</b> Rows 1–2 are VBUS and VSYS (5 V, which damages the Pico's pins). Row 4 is 3V3_EN: grounding it switches the 3.3 V off.</p>`},
+   {id:'meter',t:'Measure the rails (if you have a multimeter)',b:`<p>Plug in USB. DC volts, black probe in the bottom − rail, red in the bottom + rail: about <b>3.3 V</b>. If you read about 5 V, unplug now and recheck wire 1.</p><p class="warn"><b>Before powering up:</b> in continuity mode, + to − on the same pair of rails must <b>not</b> beep. A beep is a short from 3.3 V straight to ground.</p>`},
    {id:'wire',t:'Wire the encoder\'s power and button',b:`<p>Unplug, then wires 5–7. The encoder's + goes to the + rail, which is 3.3 V. CLK and DT wait until milestone 5.</p>`},
    {id:'read',t:'Read the pin by hand',b:`<p><b>Pull-up:</b> inside the Pico, a resistor of about 50 kΩ ties GP12 to 3.3 V, so it reads 1. Pressing connects the pin to ground, so it reads 0. <b>Pressed = 0.</b></p>`,code:[code('','repl','readBtn')]},
    {id:'bounce',t:'Watch it bounce',b:`<p>Run this and press 20 times with quick, light taps. Metal contacts chatter for a few milliseconds, so you'll often count more than 20. If yours stays clean, that's fine: the next step still matters.</p>`,code:[code('experiments/bounce.py','run','bounce')]},
@@ -530,7 +530,7 @@ const STAGES = [
 
 /* ---------- Breadboard drawing ---------- */
 const P=24, X=r=>64+(r-1)*P;
-const CY={j:96,i:120,h:144,g:168,f:192,e:240,d:264,c:288,b:312,a:336,'T-':34,'T+':56,'B+':376,'B-':398};
+const CY={j:96,i:120,h:144,g:168,f:192,e:240,d:264,c:288,b:312,a:336,'T-':34,'T+':56,'B+':398,'B-':376};
 const MOD={oled:{x:74,pins:[104,134,164,194],lab:['GND','VCC','SCL','SDA'],s:4},enc:{x:316,pins:[344,368,392,416,440],lab:['CLK','DT','SW','+','GND'],s:2},buz:{x:548,pins:[576,600,624],lab:['GND','I/O','VCC'],s:3}};
 const PY=470;
 function boardBase(){
@@ -543,8 +543,8 @@ function boardBase(){
   return `<rect x="10" y="10" width="782" height="410" rx="10" fill="#f3f0e8" stroke="#cfc8b8"/>
 <rect x="10" y="206" width="782" height="20" fill="#e3ded2"/>
 <line x1="44" y1="22" x2="780" y2="22" stroke="#2f6fd6" stroke-width="2"/><line x1="44" y1="68" x2="780" y2="68" stroke="#d7322b" stroke-width="2"/>
-<line x1="44" y1="364" x2="780" y2="364" stroke="#d7322b" stroke-width="2"/><line x1="44" y1="410" x2="780" y2="410" stroke="#2f6fd6" stroke-width="2"/>
-<g font-family="Barlow,sans-serif" font-size="14" font-weight="700"><text x="26" y="39" fill="#2f6fd6">−</text><text x="26" y="61" fill="#d7322b">+</text><text x="26" y="381" fill="#d7322b">+</text><text x="26" y="403" fill="#2f6fd6">−</text></g>
+<line x1="44" y1="364" x2="780" y2="364" stroke="#2f6fd6" stroke-width="2"/><line x1="44" y1="410" x2="780" y2="410" stroke="#d7322b" stroke-width="2"/>
+<g font-family="Barlow,sans-serif" font-size="14" font-weight="700"><text x="26" y="39" fill="#2f6fd6">−</text><text x="26" y="61" fill="#d7322b">+</text><text x="26" y="381" fill="#2f6fd6">−</text><text x="26" y="403" fill="#d7322b">+</text></g>
 <path d="${h}" fill="#5d574b"/>
 <g font-family="Barlow,sans-serif" font-size="12" fill="#6f685a">${lab}</g>`;
 }
