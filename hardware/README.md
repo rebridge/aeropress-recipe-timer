@@ -54,6 +54,7 @@ Same recipe as the web app (James Hoffmann's Ultimate AeroPress, 11 g / 200 g / 
 - [PARTS.md](PARTS.md): what to buy and why each part was chosen
 - [BUILD-PLAN.md](BUILD-PLAN.md): software setup, wiring, and pin assignments
 - [ROADMAP.md](ROADMAP.md): milestones, each one teaching one concept
+- [pcb/](pcb/README.md): the custom circuit board (KiCad files, Gerbers to order, parts list)
 
 ## Decisions so far
 

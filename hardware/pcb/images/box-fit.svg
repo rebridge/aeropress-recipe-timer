@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 235 140" width="900" font-family="Helvetica, Arial, sans-serif" font-size="4">
+  <style>.dim{fill:#555}.t{fill:#222}.h{font-weight:bold;font-size:5px}</style>
+  <rect x="-14" y="-14" width="235" height="140" fill="#fff"/>
+  <!-- TOP VIEW: inside of the box, 113.5 x 58.5 mm (approx.) -->
+  <text class="t h" x="0" y="-6">Top view, lid off (mm, approximate)</text>
+  <rect x="0" y="0" width="113.5" height="58.5" rx="2" fill="#f2f2f2" stroke="#333" stroke-width="0.6"/>
+  <circle cx="5" cy="5" r="3.5" fill="#ddd" stroke="#888" stroke-width="0.3"/><circle cx="108.5" cy="5" r="3.5" fill="#ddd" stroke="#888" stroke-width="0.3"/>
+  <circle cx="5" cy="53.5" r="3.5" fill="#ddd" stroke="#888" stroke-width="0.3"/><circle cx="108.5" cy="53.5" r="3.5" fill="#ddd" stroke="#888" stroke-width="0.3"/>
+  <text class="dim" x="10" y="4">lid-screw corner posts</text>
+  <rect x="4" y="9.25" width="70" height="40" rx="3" fill="#2a4d3a" stroke="#123" stroke-width="0.4"/>
+  <rect x="5" y="16.1" width="51" height="21" fill="#3d7f4f" stroke="#cde" stroke-width="0.3"/>
+  <rect x="2.2" y="22.6" width="5" height="8" fill="#bbb" stroke="#666" stroke-width="0.3"/>
+  <text x="30" y="28" fill="#fff" text-anchor="middle">Pico 2 W</text>
+  <text x="64" y="46" fill="#fff" text-anchor="middle" font-size="3">J2 J3 J4</text>
+  
+  <!-- lid parts, dashed -->
+  <rect x="19" y="18" width="35" height="33" fill="none" stroke="#c06" stroke-width="0.5" stroke-dasharray="1.5 1"/>
+  <text x="36.5" y="44" fill="#c06" text-anchor="middle">OLED (on lid)</text>
+  <circle cx="90" cy="21" r="6" fill="none" stroke="#c06" stroke-width="0.5" stroke-dasharray="1.5 1"/>
+  <text x="90" y="12.5" fill="#c06" text-anchor="middle">encoder</text>
+  <circle cx="90" cy="45" r="6" fill="none" stroke="#c06" stroke-width="0.5" stroke-dasharray="1.5 1"/>
+  <text x="90" y="55.5" fill="#c06" text-anchor="middle">buzzer</text>
+  <line x1="-6" y1="26.6" x2="1" y2="26.6" stroke="#06c" stroke-width="0.6"/><text x="-13" y="20" fill="#06c">USB</text>
+  <text class="dim" x="0" y="64">PCB 70 × 40, centred side to side. Left wall: USB slot. About 4 mm from that wall to the PCB.</text>
+  <!-- SIDE VIEW -->
+  <text class="t h" x="0" y="76">Side view (heights from the inside floor)</text>
+  <g transform="translate(0,84)">
+    <rect x="0" y="0" width="113.5" height="36" fill="none" stroke="#333" stroke-width="0.6"/>
+    <rect x="0" y="-2.4" width="113.5" height="2.4" fill="#888"/>
+    <text class="dim" x="115" y="1">lid underside 35.9</text>
+    <rect x="8" y="31" width="3" height="5" fill="#ccc" stroke="#888" stroke-width="0.2"/><rect x="66" y="31" width="3" height="5" fill="#ccc" stroke="#888" stroke-width="0.2"/>
+    <rect x="4" y="29.4" width="70" height="1.6" fill="#2a4d3a"/>
+    <rect x="5" y="20.9" width="3" height="8.5" fill="#222"/><rect x="53" y="20.9" width="3" height="8.5" fill="#222"/>
+    <rect x="5" y="19.9" width="51" height="1" fill="#3d7f4f"/><rect x="3.7" y="17.3" width="5" height="2.6" fill="#bbb"/>
+    <rect x="19" y="0" width="35" height="3" fill="#c06" opacity="0.5"/>
+    <rect x="84" y="0" width="12" height="10" fill="#c06" opacity="0.5"/>
+    <text class="dim" x="115" y="36">floor 0</text>
+    <text class="dim" x="115" y="31">standoffs 5, PCB top 6.6</text>
+    <text class="dim" x="115" y="21">Pico top ~16, USB centre ~17.5</text>
+    <text class="dim" x="115" y="5">OLED and encoder hang ~3-12 down</text>
+  </g>
+</svg>

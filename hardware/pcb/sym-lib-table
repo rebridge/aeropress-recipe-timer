@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "aeropress-timer")(type "KiCad")(uri "${KIPRJMOD}/aeropress-timer.kicad_sym")(options "")(descr "Project symbols: Raspberry Pi Pico 2 W"))
+)
