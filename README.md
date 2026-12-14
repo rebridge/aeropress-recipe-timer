@@ -75,7 +75,11 @@ The service worker fetches from the network first, so normal reloads already pic
 
 ## Hardware edition (in progress)
 
-A physical version of this timer (Raspberry Pi Pico, small OLED screen, knob, and buzzer) is being planned in [`hardware/`](hardware/README.md).
+A physical version of this timer (Raspberry Pi Pico, small OLED screen, knob, and buzzer):
+the build docs are in [`hardware/`](hardware/README.md), and the MicroPython firmware is in [`firmware/`](firmware/README.md).
+
+The kitchen dashboard (this timer plus weather and calendar screens on the same Pico)
+has moved to [rebridge/kitchen-dashboard-pico](https://github.com/rebridge/kitchen-dashboard-pico).
 
 ---
 

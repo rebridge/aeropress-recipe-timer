@@ -3,8 +3,10 @@
 The AeroPress timer from ROADMAP.md Phase 2. Press the knob to start, pause and
 resume; hold it to reset.
 
-This is the timer on its own. [`../firmware-kitchen/`](../firmware-kitchen/) is the
-same timer plus weather and calendar screens; upload one folder or the other.
+The same timer with weather and calendar day screens added is the kitchen
+dashboard, which now lives in
+[rebridge/kitchen-dashboard-pico](https://github.com/rebridge/kitchen-dashboard-pico).
+Both run on the same wiring.
 
 ## Files
 

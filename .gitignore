@@ -1,6 +1,2 @@
 dist/
-
-# Secrets: calendar links and Wi-Fi password
-kitchen-feed/.env
-firmware-kitchen/config.py
 __pycache__/
