@@ -1,6 +1,9 @@
 # AeroPress Brew Timer ☕
 
 [![CI](https://github.com/rebridge/aeropress-recipe-timer/actions/workflows/ci.yml/badge.svg)](https://github.com/rebridge/aeropress-recipe-timer/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**▶ Try it: [rebridge.github.io/aeropress-recipe-timer](https://rebridge.github.io/aeropress-recipe-timer/)** (best on a phone; add it to your home screen)
 
 A glanceable brew timer for James Hoffmann's **Ultimate AeroPress** recipe, in two editions:
 
@@ -67,6 +70,11 @@ AeroPress the standard way up (not inverted), on your mug.
 - **Hardened hosting.** A non-root nginx container with a read-only filesystem and all Linux capabilities
   dropped, published on `127.0.0.1` only and reached through Tailscale.
 
+### Hosting
+
+- **Demo:** GitHub Pages, deployed by `.github/workflows/pages.yml` on every push to `main`.
+- **My own copy:** a container on my home server, reached over Tailscale (below).
+
 ### Run it locally
 
 ```bash
@@ -117,8 +125,10 @@ the same recipe, a 3‑2‑1 countdown, a beep at every step change, ticks over 
   so it is unit-tested on a computer (`python3 firmware/test_timer.py`, run in CI on every push).
   The main loop never blocks: input, timer, sound and display each get a slice of every pass.
 - [`hardware/`](hardware/README.md): parts list, wiring and pin assignments, a milestone roadmap,
-  an [interactive build plan](hardware/build-plan-phase1.html) with wiring diagrams and a soldering guide,
-  and a [3D simulator](hardware/simulator.html) of the board.
+  an interactive build plan with wiring diagrams and a soldering guide
+  ([live](https://rebridge.github.io/aeropress-recipe-timer/hardware/build-plan-phase1.html) · [source](hardware/build-plan-phase1.html)),
+  and a 3D simulator of the board
+  ([live](https://rebridge.github.io/aeropress-recipe-timer/hardware/simulator.html) · [source](hardware/simulator.html)).
 
 ### Spin-off: kitchen dashboard
 
@@ -134,6 +144,10 @@ firmware/    MicroPython firmware for the Pico
 hardware/    parts, wiring, roadmap, interactive build plan and simulator
 docs/images/ screenshots for this README
 ```
+
+## License
+
+[MIT](LICENSE)
 
 ---
 

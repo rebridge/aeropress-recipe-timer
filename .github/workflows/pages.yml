@@ -1,0 +1,65 @@
+name: Demo site
+
+# Publishes the web app, plus the interactive build plan and simulator, to
+# GitHub Pages: https://rebridge.github.io/aeropress-recipe-timer/
+# Pages must be switched on once: Settings -> Pages -> Source: GitHub Actions.
+# Until then this workflow skips the deploy instead of failing.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - "hardware/*.html"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/pages")
+          if [ "$code" = 200 ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is not switched on (Settings -> Pages -> Source: GitHub Actions), so the deploy was skipped."
+          fi
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/hardware
+          cp -r public/. _site/
+          cp hardware/build-plan-phase1.html hardware/simulator.html _site/hardware/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
