@@ -54,7 +54,9 @@ Same recipe as the web app (James Hoffmann's Ultimate AeroPress, 11 g / 200 g / 
 - [PARTS.md](PARTS.md): what to buy and why each part was chosen
 - [BUILD-PLAN.md](BUILD-PLAN.md): software setup, wiring, and pin assignments
 - [ROADMAP.md](ROADMAP.md): milestones, each one teaching one concept
-- [build-plan-phase1.html](build-plan-phase1.html): interactive Phase 1 build plan (wiring diagrams, wire checklists and code for milestones 1–5), also published at https://claude.ai/artifact/W6GbMrW4cFonQV2qnPxKoa
+- [build-plan-phase1.html](build-plan-phase1.html): interactive Phase 1 build plan (wiring diagrams, wire checklists and code for milestones 1–5, plus a soldering guide for the OLED header), also published at https://claude.ai/artifact/W6GbMrW4cFonQV2qnPxKoa
+- [simulator.html](simulator.html): interactive 3D model of the breadboard build
+- [../firmware/](../firmware/README.md): the MicroPython firmware
 
 ## Decisions so far
 

@@ -112,7 +112,7 @@ direction.
 
 ## 4. Code layout
 
-The plan is for code to live in `firmware/` in this repo:
+The code lives in [`firmware/`](../firmware/) in this repo:
 
 ```
 firmware/
@@ -122,8 +122,8 @@ firmware/
   ui.py            # draws screens on the OLED
   sound.py         # beep(), tick(), tune() using PWM
   inputs.py        # button debounce, long-press, encoder
-  lib/sh1106.py    # display driver (or ssd1306.py, depending on the OLED)
-  experiments/     # the step-by-step learning scripts from ROADMAP.md
+  display.py       # picks the OLED driver (SH1106 or SSD1306)
+  lib/sh1106.py    # display driver on the Pico (or ssd1306.py, depending on the OLED)
 ```
 
 **Design notes**

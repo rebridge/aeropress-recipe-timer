@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  firmware:
+    name: Firmware tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Timer state machine tests
+        run: python3 firmware/test_timer.py
+
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: JavaScript syntax
+        run: node --check public/app.js && node --check public/sw.js
+      - name: Build and start the container
+        run: |
+          docker build -t aeropress .
+          docker run -d --name aeropress -p 8787:8080 aeropress
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8787/healthz && break; sleep 1; done
+      - name: Serves the app at / and /aeropress/
+        run: |
+          for path in / /aeropress/ /aeropress/app.js /aeropress/sw.js /aeropress/manifest.webmanifest; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$path")
+            echo "$path -> $code"
+            [ "$code" = 200 ]
+          done
+          curl -fs http://127.0.0.1:8787/aeropress/ | grep -q '<title>'
