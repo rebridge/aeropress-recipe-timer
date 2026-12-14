@@ -25,6 +25,7 @@ AeroPress the standard way up (not inverted), on your mug.
 
 - A large ring dial split into colored steps, a big countdown for the current step, and a "what to do now" card
 - A 3‑2‑1 countdown before the timer starts so you can pick up the kettle
+- Tap a step before you start to begin the clock there (say, plunger already in → tap **Steep**). It skips the 3‑2‑1 countdown and starts right away. Reset (or tapping **Pour**) goes back to a full brew
 - A bell sound and vibration at each step change, plus soft ticks over the last 3 seconds (the 🔔 button turns sound off)
 - The screen stays awake while you brew (Screen Wake Lock — needs HTTPS, which Tailscale serve provides)
 - A pre-brew checklist that clears itself after each brew

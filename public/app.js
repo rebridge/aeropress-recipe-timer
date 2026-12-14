@@ -55,6 +55,7 @@
   var state = 'idle';       // idle | countdown | running | paused | done
   var startedAt = 0;        // performance.now() at t=0 (adjusted for pauses)
   var pausedElapsed = 0;
+  var startIdx = 0;         // step the next brew starts from (tap a step to change)
   var lastStepIdx = -1;
   var lastSecond = -1;
   var raf = 0;
@@ -79,7 +80,7 @@
     if (state === 'running') return (performance.now() - startedAt) / 1000;
     if (state === 'paused') return pausedElapsed;
     if (state === 'done') return TOTAL;
-    return 0;
+    return RECIPE.steps[startIdx].start;
   }
 
   // ---------- Sound / haptics ----------
@@ -160,16 +161,20 @@
   }
 
   // ---------- Build step list ----------
-  var stepEls = RECIPE.steps.map(function (s) {
-    var li = document.createElement('li');
+  var stepEls = RECIPE.steps.map(function (s, i) {
+    var item = document.createElement('li');
+    var li = document.createElement('button');
+    li.type = 'button';
     li.className = 'step';
     li.style.setProperty('--step-color', s.color);
+    li.addEventListener('click', function () { pickStart(i); });
     li.innerHTML =
       '<span class="step__time">' + fmtUp(s.start) + '</span>' +
       '<span class="step__name"></span>' +
       '<span class="step__bar"><span class="step__barfill"></span></span>';
     li.querySelector('.step__name').textContent = s.name;
-    el.steps.appendChild(li);
+    item.appendChild(li);
+    el.steps.appendChild(item);
     return { li: li, bar: li.querySelector('.step__barfill') };
   });
 
@@ -215,6 +220,8 @@
       stepEls[i].bar.style.transform = 'scaleX(' + frac + ')';
       stepEls[i].li.classList.toggle('is-active', i === idx && state !== 'idle' && state !== 'done');
       stepEls[i].li.classList.toggle('is-done', t >= s.end);
+      stepEls[i].li.classList.toggle('is-start', i === startIdx && startIdx > 0 && state === 'idle');
+      stepEls[i].li.disabled = state !== 'idle' && state !== 'done';
     });
     var ang = (t / TOTAL) * 2 * Math.PI - Math.PI / 2;
     el.ringDot.setAttribute('cx', 100 + R * Math.cos(ang));
@@ -224,12 +231,19 @@
     el.timer.dataset.step = step ? step.id : 'done';
     document.documentElement.style.setProperty('--now', step ? step.color : 'var(--c-done)');
 
-    if (state === 'idle' || state === 'countdown') {
+    if ((state === 'idle' || state === 'countdown') && startIdx > 0) {
+      var from = RECIPE.steps[startIdx];
+      el.stepName.textContent = 'Start at ' + from.name;
+      el.bigTime.textContent = fmtUp(TOTAL - from.start);
+      el.smallTime.textContent = 'picking up at ' + fmtUp(from.start);
+      el.cueDo.textContent = from.do;
+      el.cueNext.textContent = 'Tap start right as you begin this step';
+    } else if (state === 'idle' || state === 'countdown') {
       el.stepName.textContent = 'Ready';
       el.bigTime.textContent = fmtUp(TOTAL);
       el.smallTime.textContent = 'tap start, then pour';
       el.cueDo.textContent = 'Grounds in, scale tared, kettle hot.';
-      el.cueNext.textContent = 'First up: pour ' + RECIPE.water + ' g';
+      el.cueNext.textContent = 'First up: pour ' + RECIPE.water + ' g · or tap a step to start there';
     } else if (state === 'done' || !step) {
       el.stepName.textContent = 'Enjoy';
       el.bigTime.textContent = '☕';
@@ -276,13 +290,28 @@
 
   // ---------- Actions ----------
   function setMainBtn() {
-    var label = { idle: 'Start brew', countdown: 'Starting…', running: 'Pause', paused: 'Resume', done: 'Brew again' }[state];
+    var label = { idle: startIdx > 0 ? 'Start at ' + RECIPE.steps[startIdx].name : 'Start brew', countdown: 'Starting…', running: 'Pause', paused: 'Resume', done: 'Brew again' }[state];
     el.mainBtn.textContent = label;
     el.mainBtn.classList.toggle('btn--pause', state === 'running');
-    el.resetBtn.disabled = state === 'idle';
+    el.resetBtn.disabled = state === 'idle' && startIdx === 0;
+  }
+
+  // Tap a step (before brewing) to start the clock from there,
+  // e.g. plunger already in → start at Steep.
+  function pickStart(i) {
+    if (state === 'done') reset();
+    if (state !== 'idle') return;
+    startIdx = i;
+    setMainBtn(); render();
   }
 
   function beginCountdown() {
+    if (startIdx > 0) {
+      el.prep.open = false;
+      startRun(RECIPE.steps[startIdx].start, true);
+      chime('step');
+      return;
+    }
     state = 'countdown';
     setMainBtn(); render();
     el.prep.open = false;
@@ -302,13 +331,13 @@
     clearInterval(countdownTimer);
     el.countdown.hidden = true;
     if (state !== 'countdown') return;
-    startRun(0);
+    startRun(0, true);
     chime('step');
   }
-  function startRun(fromElapsed) {
+  function startRun(fromElapsed, fresh) {
     state = 'running';
     startedAt = performance.now() - fromElapsed * 1000;
-    if (fromElapsed === 0) lastStepIdx = 0;
+    if (fresh) { lastStepIdx = stepAt(fromElapsed); lastSecond = -1; }
     setMainBtn();
     lockScreen();
     cancelAnimationFrame(raf);
@@ -335,7 +364,7 @@
     clearInterval(countdownTimer);
     el.countdown.hidden = true;
     cancelAnimationFrame(raf);
-    state = 'idle'; pausedElapsed = 0; lastStepIdx = -1; lastSecond = -1;
+    state = 'idle'; startIdx = 0; pausedElapsed = 0; lastStepIdx = -1; lastSecond = -1;
     unlockScreen();
     setMainBtn(); render();
   }
@@ -347,7 +376,7 @@
     else if (state === 'paused') startRun(pausedElapsed);
     else if (state === 'done') { reset(); beginCountdown(); }
   });
-  el.resetBtn.addEventListener('click', reset);
+  el.resetBtn.addEventListener('click', reset);   // also clears a picked start step
   el.countdown.addEventListener('click', endCountdown);
 
   function renderSound() { el.soundBtn.setAttribute('aria-pressed', String(soundOn)); }

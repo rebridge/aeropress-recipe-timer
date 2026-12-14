@@ -1,6 +1,6 @@
 // Network-first service worker: always fresh when your server is reachable,
 // still works offline (or when Tailscale is napping) from the last cached copy.
-const CACHE = 'aeropress-v1';
+const CACHE = 'aeropress-v2';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 

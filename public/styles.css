@@ -193,7 +193,10 @@ body::before {
 
 /* ---------- Step list ---------- */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.steps > li { display: block; }
 .step {
+  width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto 4px; column-gap: 10px; row-gap: 5px;
   align-items: center; padding: 8px 12px; border-radius: 10px;
   background: transparent; border: 1px solid transparent;
@@ -207,6 +210,11 @@ body::before {
 .step.is-active .step__name { font-weight: 700; color: var(--step-color); }
 .step.is-done { opacity: .5; }
 .step.is-done .step__name::after { content: " ✓"; color: var(--c-done); }
+.step:disabled { cursor: default; }
+.step:not(:disabled):active { background: var(--card); }
+.step.is-start { background: var(--card); border-color: var(--step-color); opacity: 1; }
+.step.is-start .step__name { font-weight: 700; color: var(--step-color); }
+.step.is-start .step__name::before { content: "▶ "; font-size: .75em; }
 
 /* While brewing, the header and recipe card get out of the way */
 .app:has(.timer[data-state="running"]) :is(.sign__eyebrow, .sign__sub),
