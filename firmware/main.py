@@ -21,10 +21,10 @@ SOUNDS = {
     "reset":  [(988, 60), (0, 30), (659, 120)],
 }
 
+snd = Sound(15)      # first, so GP15 is held HIGH (silent) even if the screen fails
 time.sleep_ms(500)   # give the screen a moment to power up before talking to it
-d = display.make()
+d = display.make()   # retries for about 5 s before giving up
 btn = Button(12)
-snd = Sound(15)
 brew = BrewTimer(ULTIMATE)
 shown = None
 

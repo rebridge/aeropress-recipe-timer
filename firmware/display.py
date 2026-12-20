@@ -1,13 +1,26 @@
 # display.py: the one place that knows which OLED you have
 from machine import Pin, I2C
 import framebuf
+import time
 
 CHIP = "SH1106"   # or "SSD1306"
 ROTATE = 0        # SH1106 only: 180 if the picture is upside down
 I2C_HZ = 100_000  # slower = more forgiving of unsoldered pins; 400_000 once soldered
 
 
-def make():
+def make(tries=20):
+    """Start the screen, retrying while it doesn't answer (pins held by hand?)."""
+    for n in range(tries):
+        try:
+            return _make()
+        except OSError:
+            if n == tries - 1:
+                raise
+            print("OLED not answering, retrying...")
+            time.sleep_ms(250)
+
+
+def _make():
     i2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=I2C_HZ)
     if CHIP == "SH1106":
         import sh1106
