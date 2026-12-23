@@ -3,7 +3,7 @@ from machine import Pin, I2C
 import framebuf
 
 CHIP = "SH1106"   # or "SSD1306"
-ROTATE = 0        # SH1106 only: 180 if the picture is upside down
+ROTATE = 180        # SH1106 only: 180 if the picture is upside down
 I2C_HZ = 100_000  # slower = more forgiving of unsoldered pins; 400_000 once soldered
 
 
