@@ -22,7 +22,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: JavaScript syntax
-        run: node --check public/app.js && node --check public/sw.js
+        run: node --check public/app.js && node --check public/sw.js && node --check site/main.js
+      - name: GitHub Pages bundle integrity
+        run: |
+          mkdir -p _site/app _site/hardware _site/images
+          cp -r site/. _site/
+          cp -r public/. _site/app/
+          cp hardware/build-plan-phase1.html hardware/simulator.html _site/hardware/
+          cp docs/images/*.png _site/images/
+          for f in index.html styles.css main.js app/index.html app/icon.svg hardware/simulator.html hardware/build-plan-phase1.html images/wiring.png images/idle-dark.png images/running-light.png images/running-dark.png; do
+            test -f "_site/$f" || { echo "Missing _site/$f"; exit 1; }
+          done
       - name: Build and start the container
         run: |
           docker build -t aeropress .

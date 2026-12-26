@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // Relative links (app/, hardware/, images/) need a trailing slash under GitHub Pages subpaths.
+    (function () {
+      var p = location.pathname;
+      if (!p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) {
+        location.replace(p + '/' + location.search + location.hash);
+      }
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An AeroPress brew timer: self-hosted web app, then Raspberry Pi Pico hardware.">
+  <meta name="theme-color" content="#170f0b">
+  <title>AeroPress Brew Timer · Robby Bridges</title>
+  <link rel="icon" href="app/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="#top">
+        <img class="brand__icon" src="app/icon.svg" alt="" width="30" height="30">
+        <span>AeroPress Brew Timer</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Chapters">
+        <a href="#background">01 Background</a>
+        <a href="#web-app">02 Web App</a>
+        <a href="#hardware">03 Hardware</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="pill-link" href="https://rebridge.net" target="_blank" rel="noopener">rebridge.net ↗</a>
+        <a class="pill-link" href="https://github.com/rebridge/aeropress-recipe-timer" target="_blank" rel="noopener">GitHub ↗</a>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================================================================
+         HERO
+         ================================================================ -->
+    <section class="hero" id="top">
+      <div class="wrap hero__grid">
+        <div>
+          <h1>AeroPress <em>Brew Timer</em></h1>
+          <!-- YOUR TEXT 0: replace, and drop "placeholder" from the class. -->
+          <p class="hero__lead placeholder">[ One-sentence intro ]</p>
+
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#web-app-demo">Try the web app</a>
+            <a class="btn btn--pcb" href="hardware/simulator.html">3D simulator</a>
+          </div>
+
+          <div class="arc-strip" aria-label="Project chapters">
+            <a class="arc-card" href="#background">
+              <span class="arc-card__num">01</span>
+              <span class="arc-card__title">Background</span>
+            </a>
+            <a class="arc-card" href="#web-app">
+              <span class="arc-card__num">02</span>
+              <span class="arc-card__title">Web App</span>
+            </a>
+            <a class="arc-card arc-card--hw" href="#hardware">
+              <span class="arc-card__num">03</span>
+              <span class="arc-card__title">Hardware</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <figure class="hero-shot hero-shot--phone">
+            <img src="images/running-dark.png" alt="AeroPress Brew Timer web app running the Press step in dark mode with 25 seconds left">
+            <figcaption>
+              <strong>Web app</strong>
+            </figcaption>
+          </figure>
+
+          <figure class="hero-shot hero-shot--wiring">
+            <img src="images/wiring.png" alt="Breadboard wiring diagram showing a Raspberry Pi Pico 2 W wired to an I2C OLED, KY-040 rotary encoder, and passive buzzer">
+            <figcaption>
+              <strong>Hardware</strong>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         CHAPTER 01: BACKGROUND
+         ================================================================ -->
+    <section class="chapter chapter--tinted" id="background">
+      <div class="wrap">
+        <div class="chapter__header">
+          <div class="chapter__kicker">
+            <span class="chapter__num">01</span>
+            <span>Background</span>
+          </div>
+          <h2>Morning coffee</h2>
+        </div>
+
+        <!-- YOUR TEXT 1: replace the placeholder <p>, and drop "placeholder" from the class. -->
+        <article class="story-card placeholder">
+          <p>[ Background: the morning AeroPress routine, Hoffmann's recipe, why a timer ]</p>
+        </article>
+
+        <div class="recipe-layout">
+          <aside class="chalkboard" aria-label="Recipe parameters">
+            <h3 class="chalkboard__title">James Hoffmann's recipe</h3>
+            <div class="chalkboard__stats">
+              <div>
+                <div class="chalk-stat__val">11<small>g</small></div>
+                <div class="chalk-stat__lbl">Coffee</div>
+              </div>
+              <div>
+                <div class="chalk-stat__val">200<small>g</small></div>
+                <div class="chalk-stat__lbl">Water</div>
+              </div>
+              <div>
+                <div class="chalk-stat__val">~99<small>°C</small></div>
+                <div class="chalk-stat__lbl">Off boil</div>
+              </div>
+              <div>
+                <div class="chalk-stat__val">3:00</div>
+                <div class="chalk-stat__lbl">Total</div>
+              </div>
+            </div>
+            <ul class="chalkboard__notes">
+              <li>Medium-fine grind</li>
+              <li>Standard, not inverted</li>
+            </ul>
+          </aside>
+
+          <div class="timeline-card">
+            <div class="timeline-card__head">
+              <h3>Timeline</h3>
+            </div>
+
+            <div class="recipe-bar" id="recipeBar" role="group" aria-label="Proportional recipe timeline"></div>
+
+            <div class="recipe-detail" id="recipeDetail" aria-live="polite">
+              <div class="recipe-detail__top">
+                <span class="recipe-detail__name" id="detailName">Pour</span>
+                <span class="recipe-detail__time" id="detailTime">0:00 – 0:10 · 10 s</span>
+              </div>
+              <p class="recipe-detail__do" id="detailDo"></p>
+            </div>
+
+            <ul class="recipe-list" id="recipeList" aria-label="Recipe steps"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         CHAPTER 02: EVOLUTION — SELF-HOSTED WEB APP
+         ================================================================ -->
+    <section class="chapter" id="web-app">
+      <div class="wrap">
+        <div class="chapter__header">
+          <div class="chapter__kicker">
+            <span class="chapter__num">02</span>
+            <span>Evolution</span>
+          </div>
+          <h2>Self-hosted web app</h2>
+        </div>
+
+        <!-- YOUR TEXT 2: replace the placeholder <p>, and drop "placeholder" from the class. -->
+        <article class="story-card placeholder">
+          <p>[ Evolution: building the web app, self-hosting it, using it daily ]</p>
+        </article>
+
+        <div class="demo-split" id="web-app-demo">
+          <div class="phone-stage">
+            <div class="phone-frame">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div class="phone-screen">
+                <iframe
+                  src="app/"
+                  title="Live interactive AeroPress Brew Timer web app"
+                  loading="lazy"
+                  allow="wake-lock"
+                ></iframe>
+              </div>
+            </div>
+            <div class="phone-caption">
+              <span>Live demo</span>
+              <a class="btn btn--sm" href="app/" target="_blank" rel="noopener">Full screen ↗</a>
+            </div>
+          </div>
+
+          <div class="web-details">
+            <div class="arch-bar">
+              <h3>How it's hosted</h3>
+              <div class="arch-flow" aria-label="Self-hosting request path">
+                <span class="arch-node">Phone</span>
+                <span class="arch-arrow" aria-hidden="true">→</span>
+                <span class="arch-node">Tailscale</span>
+                <span class="arch-arrow" aria-hidden="true">→</span>
+                <span class="arch-node">nginx in Docker</span>
+              </div>
+            </div>
+
+            <div class="shot-strip" aria-label="Web app light and dark theme screenshots">
+              <figure class="shot-thumb">
+                <img src="images/idle-dark.png" alt="Ready screen in dark theme with pre-brew checklist" loading="lazy">
+                <figcaption>Ready</figcaption>
+              </figure>
+              <figure class="shot-thumb">
+                <img src="images/running-light.png" alt="Brewing in latte light theme during Steep step" loading="lazy">
+                <figcaption>Light</figcaption>
+              </figure>
+              <figure class="shot-thumb">
+                <img src="images/running-dark.png" alt="Brewing in espresso dark theme during Press step" loading="lazy">
+                <figcaption>Dark</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         CHAPTER 03: CONCLUSION — FIRMWARE & HARDWARE
+         ================================================================ -->
+    <section class="chapter chapter--tinted chapter--hardware" id="hardware">
+      <div class="wrap">
+        <div class="chapter__header">
+          <div class="chapter__kicker">
+            <span class="chapter__num">03</span>
+            <span>Conclusion</span>
+          </div>
+          <h2>Firmware &amp; hardware</h2>
+        </div>
+
+        <!-- YOUR TEXT 3: replace the placeholder <p>, and drop "placeholder" from the class. -->
+        <article class="story-card placeholder">
+          <p>[ Conclusion: moving to hardware, what I learned, where it ended up ]</p>
+        </article>
+
+        <div class="hw-workbench" id="hardware-demo">
+          <div class="hw-side">
+          <!-- Mirrors firmware/ui.py + timer.py -->
+          <div class="oled-bench">
+            <div class="oled-bench__head">
+              <h3>Firmware preview</h3>
+            </div>
+
+            <div class="oled-housing">
+              <div class="oled-bezel">
+                <canvas
+                  class="oled-canvas"
+                  id="oledCanvas"
+                  width="128"
+                  height="64"
+                  aria-label="Simulated 128 by 64 monochrome OLED screen showing the MicroPython brew timer"
+                ></canvas>
+              </div>
+            </div>
+
+            <div class="oled-controls">
+              <button class="btn btn--pcb btn--sm" id="oledPress" type="button">Press knob</button>
+              <button class="btn btn--sm" id="oledHold" type="button">Hold to reset</button>
+              <button class="btn btn--sm" id="oledSound" type="button" aria-pressed="true">Buzzer: On</button>
+              <div class="seg-group" id="oledSpeed" role="group" aria-label="Simulation speed">
+                <button type="button" data-speed="1" aria-pressed="true">1×</button>
+                <button type="button" data-speed="5" aria-pressed="false">5×</button>
+                <button type="button" data-speed="15" aria-pressed="false">15×</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec-card">
+            <h3>Parts (~$30)</h3>
+            <table class="spec-table">
+              <tbody>
+                <tr><th>Raspberry Pi Pico 2 W</th><td class="pin">MicroPython</td></tr>
+                <tr><th>1.3" OLED</th><td class="pin">GP4–5</td></tr>
+                <tr><th>Rotary encoder</th><td class="pin">GP10–12</td></tr>
+                <tr><th>Piezo buzzer</th><td class="pin">GP15</td></tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+
+          <div class="hw-side">
+            <figure class="wiring-card">
+              <img
+                src="images/wiring.png"
+                alt="400-point breadboard wiring diagram: Pico 2 W connected to 1.3 inch I2C OLED on GP4/GP5, KY-040 rotary encoder on GP10-12, and passive buzzer on GP15"
+                loading="lazy"
+              >
+              <figcaption>Breadboard wiring</figcaption>
+            </figure>
+
+            <div class="interactive-links">
+              <a class="launch-card" href="hardware/simulator.html">
+                <div>
+                  <h3>3D simulator</h3>
+                </div>
+                <span class="launch-card__cta">Open →</span>
+              </a>
+
+              <a class="launch-card" href="hardware/build-plan-phase1.html">
+                <div>
+                  <h3>Build plan</h3>
+                </div>
+                <span class="launch-card__cta">Open →</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="spinoff" aria-label="Spin-off project">
+          <div>
+            <h3>Spin-off: Kitchen Dashboard</h3>
+          </div>
+          <a class="btn btn--pcb" href="https://github.com/rebridge/kitchen-dashboard-pico" target="_blank" rel="noopener">
+            GitHub ↗
+          </a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer__grid">
+        <div>
+          Robby Bridges · MIT License
+        </div>
+
+        <nav class="footer__links" aria-label="Project links">
+          <a href="https://github.com/rebridge/aeropress-recipe-timer" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://rebridge.net" target="_blank" rel="noopener">rebridge.net ↗</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
