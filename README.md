@@ -3,7 +3,7 @@
 [![CI](https://github.com/rebridge/aeropress-recipe-timer/actions/workflows/ci.yml/badge.svg)](https://github.com/rebridge/aeropress-recipe-timer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**▶ Try it: [rebridge.github.io/aeropress-recipe-timer](https://rebridge.github.io/aeropress-recipe-timer/)** (best on a phone; add it to your home screen)
+**▶ Project overview & live demo: [rebridge.github.io/aeropress-recipe-timer](https://rebridge.github.io/aeropress-recipe-timer/)** (or jump straight to the [standalone web timer](https://rebridge.github.io/aeropress-recipe-timer/app/) on a phone and add it to your home screen)
 
 A glanceable brew timer for James Hoffmann's **Ultimate AeroPress** recipe, in two editions:
 
@@ -72,13 +72,24 @@ AeroPress the standard way up (not inverted), on your mug.
 
 ### Hosting
 
-- **Demo:** GitHub Pages, deployed by `.github/workflows/pages.yml` on every push to `main`.
+- **Project overview & demo site:** GitHub Pages, deployed by `.github/workflows/pages.yml` on every push to `main` (`site/` at `/`, the live web app at `/app/`, and the interactive hardware tools under `/hardware/`). The narrative sections in `site/index.html` are marked with `YOUR TEXT` comments.
 - **My own copy:** a container on my home server, reached over Tailscale (below).
 
 ### Run it locally
 
 ```bash
-python3 -m http.server 8000 -d public   # http://localhost:8000, no Docker needed
+python3 -m http.server 8000 -d public   # standalone web app at http://localhost:8000
+```
+
+To preview the full GitHub Pages overview site locally (including the embedded web app, screenshots, and hardware tools):
+
+```bash
+rm -rf _site && mkdir -p _site/app _site/hardware _site/images
+cp -r site/. _site/
+cp -r public/. _site/app/
+cp hardware/build-plan-phase1.html hardware/simulator.html _site/hardware/
+cp docs/images/*.png _site/images/
+python3 -m http.server 8000 -d _site    # http://localhost:8000
 ```
 
 If you change files and want installed copies to refresh right away, bump `CACHE` in `public/sw.js`.
@@ -138,11 +149,12 @@ away. That project lives in [rebridge/kitchen-dashboard-pico](https://github.com
 ## Project layout
 
 ```
+site/        GitHub Pages project overview & demo site (index.html, styles.css, main.js)
 public/      the web app (index.html, app.js, styles.css, service worker, icons)
 docker/      nginx config for the container
 firmware/    MicroPython firmware for the Pico
 hardware/    parts, wiring, roadmap, interactive build plan and simulator
-docs/images/ screenshots for this README
+docs/images/ screenshots for this README and the overview site
 ```
 
 ## License

@@ -1,7 +1,8 @@
 name: Demo site
 
-# Publishes the web app, plus the interactive build plan and simulator, to
-# GitHub Pages: https://rebridge.github.io/aeropress-recipe-timer/
+# Publishes the project overview site, embedded & standalone web app, and
+# interactive hardware tools to GitHub Pages:
+#   https://rebridge.github.io/aeropress-recipe-timer/
 # Pages must be switched on once: Settings -> Pages -> Source: GitHub Actions.
 # Until then this workflow skips the deploy instead of failing.
 
@@ -9,8 +10,10 @@ on:
   push:
     branches: [main]
     paths:
+      - "site/**"
       - "public/**"
       - "hardware/*.html"
+      - "docs/images/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -54,9 +57,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble the site
         run: |
-          mkdir -p _site/hardware
-          cp -r public/. _site/
+          mkdir -p _site/app _site/hardware _site/images
+          cp -r site/. _site/
+          cp -r public/. _site/app/
           cp hardware/build-plan-phase1.html hardware/simulator.html _site/hardware/
+          cp docs/images/*.png _site/images/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
