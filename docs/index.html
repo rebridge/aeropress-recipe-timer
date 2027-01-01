@@ -309,64 +309,21 @@
       color: var(--ink-soft);
     }
 
-    /* ---------- Video Slot ---------- */
-    .video-frame {
-      margin: 24px 0 18px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: var(--surface);
-    }
+    /* ---------- Video ---------- */
+    .video { margin: 24px 0 18px; }
 
-    /* When you drop a real <video> inside .video-frame, it fits cleanly */
-    .video-frame video {
+    .video-frame {
       display: block;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid var(--line);
       background: #000;
     }
 
-    .video-placeholder {
-      aspect-ratio: 16 / 9;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 24px;
-      text-align: center;
-      background:
-        radial-gradient(60% 70% at 50% 45%, var(--accent-soft), transparent 70%),
-        repeating-linear-gradient(
-          -45deg,
-          transparent 0 14px,
-          rgba(255, 255, 255, 0.015) 14px 15px
-        ),
-        var(--surface);
-    }
-
-    .video-placeholder__play {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      border: 1px solid var(--line-strong);
-      background: var(--card);
-      display: grid;
-      place-items: center;
-      color: var(--accent);
-    }
-
-    .video-placeholder__title {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 19px;
-      color: var(--ink);
-    }
-
-    .video-placeholder__hint {
-      font-family: var(--mono);
-      font-size: 12px;
+    .video figcaption {
+      margin-top: 10px;
+      font-size: 13px;
       color: var(--ink-mute);
     }
 
@@ -524,7 +481,7 @@
       <section class="intro" aria-label="Introduction">
         <p>
 
-          I love making coffee with an aeropress in the morning. The recipe I follow has a few simple steps but requires you to run a few timers of different durations throughout the brew. Nothing complicated, but pressing the buttons on my microwave timer every time I wanted a cup of coffee got old. I wanted a way to automate the setting of these timers.
+          I love making coffee with an aeropress in the morning. <a href="https://www.youtube.com/watch?v=j6VlT_jUVPc">The recipe I follow</a>, from James Hoffmann, has a few simple steps but requires you to run a few timers of different durations throughout the brew. Nothing complicated, but pressing the buttons on my microwave timer every time I wanted a cup of coffee got old. I wanted a way to automate the setting of these timers.
         </p>
       </section>
 
@@ -596,23 +553,12 @@
             Once all the parts came in, it took only a couple hours to get a first prototype working. After testing it out, I wanted to fit the whole device in a 3D printed case. I have no 3D modeling experience, so I prompted Claude to build the model based on the parts I had gotten. I sent the step files it created to a friend with a 3D printer and got the box within a couple days. After rewiring the entire device with shorter wires and debugging some poor connections, I had the final device working and "installed" in the 3D printed box.
         </p>
 
-        <!-- VIDEO SLOT: Replace .video-placeholder with your <video> element later -->
-        <div class="video-frame">
-          <!--
-          <video controls playsinline preload="metadata" poster="images/timer-poster.jpg">
+        <figure class="video">
+          <video class="video-frame" controls muted playsinline preload="metadata" width="1280" height="720" poster="images/timer-poster.jpg" aria-label="The finished hardware timer running through a brew">
             <source src="videos/finished-timer.mp4" type="video/mp4">
           </video>
-          -->
-          <div class="video-placeholder" role="img" aria-label="Placeholder for video of the finished hardware timer">
-            <div class="video-placeholder__play" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M6.5 4.2a1 1 0 0 1 1.52-.85l8.3 5.05a1 1 0 0 1 0 1.7l-8.3 5.05A1 1 0 0 1 6.5 14.3V4.2z"/>
-              </svg>
-            </div>
-            <div class="video-placeholder__title">Finished timer video</div>
-            <div class="video-placeholder__hint">16:9 video slot · swap in &lt;video&gt; later</div>
-          </div>
-        </div>
+          <figcaption>The finished timer running a brew, at 5&times; speed (no sound)</figcaption>
+        </figure>
 
         <h3 class="parts__title">Parts</h3>
         <ul class="parts">
