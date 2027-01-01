@@ -487,9 +487,9 @@
     <main>
       <!-- PARAGRAPH 1: INTRO -->
       <section class="intro" aria-label="Introduction">
-        <p class="placeholder">
-          <span class="placeholder__label">Paragraph 1 · Intro</span>
-          Write a short opener on why you started this project — making AeroPress in the morning, what bugged you about regular timers, and how a small web app grew into a hardware build.
+        <p>
+
+          I love making coffee with an aeropress in the morning. The recipe I follow has a few simple steps but requires you to run a few timers of different durations throughout the brew. Nothing complicated, but pressing the buttons on my microwave timer every time I wanted a cup of coffee got old. I wanted a way to automate the setting of these timers.
         </p>
       </section>
 
@@ -506,9 +506,13 @@
         </div>
 
         <!-- PARAGRAPH 2: WEB APP CONTEXT -->
-        <p class="placeholder">
-          <span class="placeholder__label">Paragraph 2 · The Web App</span>
-          Give context on the web app — plain HTML/CSS/JS, phone-first PWA you self-host at home, glanceable dial with cues and audio ticks — and why a phone next to a kettle still wasn't quite the final answer.
+        <p>
+          <span">The Web App</span>
+          I started by creating a small web app that ran a single timer with different phases. I pointed Claude to the recipe I follow and it created the timer. I hosted the web app on my tailnet for easy access from my phone.
+        </p>
+
+        <p>
+            The web app is also hosted on this github pages site. Click here to try it yourself: LINK>
         </p>
 
         <figure class="shots">
@@ -541,9 +545,21 @@
         </div>
 
         <!-- PARAGRAPH 3: HARDWARE BUILD CONTEXT -->
-        <p class="placeholder">
-          <span class="placeholder__label">Paragraph 3 · Building the Hardware</span>
-          Describe moving to hardware — picking up embedded work with a Pico 2 W, wiring the OLED, rotary encoder, and passive buzzer, and writing MicroPython firmware that mirrors the web timer.
+        <p>
+
+          The only problem with the web app was that I don't always have my phone with me when making coffee. I like to leave my phone in my bedroom for the first hour or two of each day to have distraction free time to read the Bible and pray.
+        </p>
+
+        <p>
+            I had heard of others building neat gadgets out of ESP-32s and wondered if I could make something that could live next to my coffee station and help me keep time without needed another device. I ran this idea by Claude and it helped me validate it with a 3D animation of what the final timer could look like. After a few back and forths, I had a full parts list and wiring diagram for the hardware.
+        </p>
+
+        <p>
+            This project was my first attempt at something hardware related and I enjoyed the challenge of building something outside of a computer screen. It taught me how to use a breadboard with a Raspberry Pi Pico and how to debug faulty wiring.
+        </p>
+
+        <p>
+            Once all the parts came in, it took only a couple hours to get a first prototype working. After testing it out, I wanted to fit the whole device in a 3D printed case. I have no 3D modeling experience, so I prompted Claude to build the model based on the parts I had gotten. I sent the step files it created to a friend with a 3D printer and got the box within a couple days. After rewiring the entire device with shorter wires and debugging some poor connections, I had the final deivce working and "installed" in the 3D printed box.
         </p>
 
         <!-- VIDEO SLOT: Replace .video-placeholder with your <video> element later -->
@@ -565,11 +581,12 @@
         </div>
 
         <ul class="specs" aria-label="Hardware parts">
-          <li>Pico 2 WH</li>
-          <li>1.3&Prime; I2C OLED</li>
-          <li>KY-040 Encoder</li>
-          <li>Passive Buzzer</li>
-          <li>MicroPython</li>
+          <li>Pico 2 WH - https://www.pishop.us/product/raspberry-pi-pico-2w-with-header/</li>
+          <li>1.3&Prime; I2C OLED - https://www.amazon.com/dp/B07BHHV844?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1</li>
+          <li>KY-040 Encoder - https://www.amazon.com/dp/B0D949DPR1?ref=ppx_yo2ov_dt_b_fed_asin_title</li>
+          <li>Passive Buzzer - https://www.amazon.com/dp/B0DHGP95K4?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1</li>
+          <li>Breadboard Kit - https://www.amazon.com/dp/B09VKYLYN7?ref=ppx_yo2ov_dt_b_fed_asin_title</li>
+          <li>10cm Wires - https://www.amazon.com/dp/B0BTT31CBC?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1</li>
         </ul>
 
         <details class="wiring">
