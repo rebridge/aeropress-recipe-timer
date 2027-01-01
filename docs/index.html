@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AeroPress Brew Timer — Project Overview</title>
+  <meta name="description" content="A glanceable AeroPress brew timer — first as a phone-first web app, then as a Raspberry Pi Pico 2 W hardware timer.">
+  <meta name="theme-color" content="#1c120d">
+  <link rel="icon" href="app/icon.svg" type="image/svg+xml">
+  <style>
+    /* ---------- Palette: matches the web app (espresso dark / latte light) ---------- */
+    :root {
+      --bg: #1c120d;
+      --bg-2: #2a1b13;
+      --card: #241710;
+      --surface: #150e0a;
+      --ink: #f4e8d6;
+      --ink-soft: #cdb89d;
+      --ink-mute: #947b65;
+      --line: rgba(244, 232, 214, 0.12);
+      --line-strong: rgba(244, 232, 214, 0.22);
+      --accent: #d99a4e;
+      --accent-soft: rgba(217, 154, 78, 0.14);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, "Roboto Mono", monospace;
+      color-scheme: dark;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f3e9da;
+        --bg-2: #eadbc4;
+        --card: #fbf5ec;
+        --surface: #ebe0ce;
+        --ink: #2b1a10;
+        --ink-soft: #5c4330;
+        --ink-mute: #866e58;
+        --line: rgba(43, 26, 16, 0.12);
+        --line-strong: rgba(43, 26, 16, 0.24);
+        --accent: #b8732d;
+        --accent-soft: rgba(184, 115, 45, 0.11);
+        color-scheme: light;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(120% 45% at 50% 0%, var(--bg-2), transparent 65%),
+        var(--bg);
+      color: var(--ink);
+      font: 16px/1.65 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle paper grain matching the web app */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    a:hover { opacity: 0.85; }
+    a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* ---------- Layout ---------- */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: clamp(36px, 7vw, 68px) 22px 56px;
+    }
+
+    /* ---------- Header ---------- */
+    .hero {
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand__mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      flex: none;
+      border: 1px solid var(--line);
+    }
+
+    .brand__eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(32px, 6vw, 44px);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+    }
+
+    .hero__sub {
+      margin: 10px 0 0;
+      color: var(--ink-soft);
+      font-size: 17px;
+      line-height: 1.5;
+      max-width: 56ch;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    a.pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    a.pill:hover {
+      border-color: var(--line-strong);
+      opacity: 1;
+    }
+
+    a.pill--primary {
+      background: linear-gradient(180deg, #e3a95f, #b9773a);
+      color: #241207;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    a.pill--primary:hover {
+      filter: brightness(1.04);
+    }
+
+    /* ---------- Sections & Copy ---------- */
+    .intro {
+      padding: 28px 0 8px;
+    }
+
+    .section {
+      margin-top: 44px;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 16px;
+    }
+
+    .section__title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .section__num {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(24px, 4vw, 28px);
+      line-height: 1.15;
+    }
+
+    .section__links {
+      display: flex;
+      gap: 14px;
+      font-size: 13.5px;
+      font-family: var(--mono);
+    }
+
+    p {
+      margin: 0 0 18px;
+      color: var(--ink-soft);
+      max-width: 64ch;
+    }
+
+    p:last-child { margin-bottom: 0; }
+
+    /* Placeholder styling — remove the .placeholder class when you write your copy */
+    .placeholder {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px dashed var(--line-strong);
+      border-left: 3px solid var(--accent);
+      color: var(--ink-mute);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .placeholder__label {
+      display: block;
+      margin-bottom: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* ---------- Web App Showcase ---------- */
+    .shots {
+      margin: 24px 0 0;
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+
+    .shots__grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      max-width: 540px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .shot {
+      margin: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .shots__caption {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-mute);
+    }
+
+    .shots__caption code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    /* ---------- Video Slot ---------- */
+    .video-frame {
+      margin: 24px 0 18px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    /* When you drop a real <video> inside .video-frame, it fits cleanly */
+    .video-frame video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .video-placeholder {
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      background:
+        radial-gradient(60% 70% at 50% 45%, var(--accent-soft), transparent 70%),
+        repeating-linear-gradient(
+          -45deg,
+          transparent 0 14px,
+          rgba(255, 255, 255, 0.015) 14px 15px
+        ),
+        var(--surface);
+    }
+
+    .video-placeholder__play {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+    }
+
+    .video-placeholder__title {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 19px;
+      color: var(--ink);
+    }
+
+    .video-placeholder__hint {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-mute);
+    }
+
+    /* ---------- Parts List & Wiring Disclosure ---------- */
+    .parts__title {
+      margin: 28px 0 12px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: 20px;
+    }
+
+    .parts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      list-style: none;
+      margin: 0 0 18px;
+      padding: 0;
+    }
+
+    .parts a {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      line-height: 1.4;
+      transition: border-color 0.2s;
+    }
+
+    .parts a:hover {
+      border-color: var(--accent);
+      opacity: 1;
+    }
+
+    .parts__name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .parts__meta {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .parts__shop {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .wiring {
+      margin: 0;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 0 16px;
+    }
+
+    .wiring summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 12px 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wiring summary::-webkit-details-marker { display: none; }
+
+    .wiring summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 16px;
+      color: var(--accent);
+    }
+
+    .wiring[open] summary::after { content: "−"; }
+
+    .wiring__body {
+      padding: 4px 0 16px;
+    }
+
+    .wiring__body img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      margin-top: 52px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 13px;
+      color: var(--ink-mute);
+    }
+
+    @media (max-width: 540px) {
+      .shots { padding: 14px; }
+      .shots__grid { gap: 12px; }
+      .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section__head { flex-direction: column; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <header class="hero">
+      <div class="brand">
+        <svg class="brand__mark" viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" rx="112" fill="#1c120d"/>
+          <circle cx="256" cy="268" r="170" fill="none" stroke="#3a2619" stroke-width="28"/>
+          <path d="M256 98 A170 170 0 1 1 103 342" fill="none" stroke="#e0a458" stroke-width="28" stroke-linecap="round"/>
+          <rect x="216" y="150" width="80" height="22" rx="6" fill="#f4e8d6"/>
+          <rect x="232" y="172" width="48" height="40" fill="#cdb89d"/>
+          <rect x="206" y="212" width="100" height="150" rx="10" fill="#f4e8d6"/>
+          <rect x="206" y="300" width="100" height="62" rx="10" fill="#b0703f"/>
+          <rect x="196" y="356" width="120" height="18" rx="6" fill="#d46a3a"/>
+        </svg>
+        <span class="brand__eyebrow">Project Overview</span>
+      </div>
+
+      <h1>AeroPress Brew Timer</h1>
+      <p class="hero__sub">Web app &amp; Raspberry Pi Pico 2 W counter timer</p>
+
+      <nav class="links" aria-label="Project links">
+        <a class="pill pill--primary" href="https://rebridge.github.io/aeropress-recipe-timer/app/">Try the web app &rarr;</a>
+        <a class="pill" href="https://claude.ai/artifact/W6GbMrW4cFonQV2qnPxKoa">Build plan</a>
+        <a class="pill" href="https://claude.ai/artifact/Y1Wdp55hbM3QqLgFsK52An">3D simulator</a>
+        <a class="pill" href="https://github.com/rebridge/aeropress-recipe-timer">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- PARAGRAPH 1: INTRO -->
+      <section class="intro" aria-label="Introduction">
+        <p>
+
+          I love making coffee with an aeropress in the morning. The recipe I follow has a few simple steps but requires you to run a few timers of different durations throughout the brew. Nothing complicated, but pressing the buttons on my microwave timer every time I wanted a cup of coffee got old. I wanted a way to automate the setting of these timers.
+        </p>
+      </section>
+
+      <!-- SECTION 01: THE WEB APP -->
+      <section class="section" id="web-app">
+        <div class="section__head">
+          <div class="section__title">
+            <span class="section__num">01</span>
+            <h2>The Web App</h2>
+          </div>
+          <div class="section__links">
+            <a href="https://rebridge.github.io/aeropress-recipe-timer/app/">Live demo &nearr;</a>
+          </div>
+        </div>
+
+        <!-- PARAGRAPH 2: WEB APP CONTEXT -->
+        <p>
+          I started by creating a small web app that ran a single timer with different phases. I pointed Claude to the recipe I follow and it created the timer. I hosted the web app on my tailnet for easy access from my phone.
+        </p>
+
+        <p>
+            The web app is also hosted on this github pages site. <a href="https://rebridge.github.io/aeropress-recipe-timer/app/">Click here to try it yourself</a>.
+        </p>
+
+        <figure class="shots">
+          <div class="shots__grid">
+            <div class="shot">
+              <img src="images/running-dark.png" width="780" height="1328" alt="AeroPress web timer in dark espresso theme during the Press step">
+            </div>
+            <div class="shot">
+              <img src="images/running-light.png" width="780" height="1328" alt="AeroPress web timer in light latte theme during the Steep step">
+            </div>
+          </div>
+          <figcaption class="shots__caption">
+            <span>Dark &amp; light themes · 11 g coffee · 200 g water · 3:00</span>
+            <code>public/</code>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 02: THE HARDWARE TIMER -->
+      <section class="section" id="hardware">
+        <div class="section__head">
+          <div class="section__title">
+            <span class="section__num">02</span>
+            <h2>The Hardware Timer</h2>
+          </div>
+          <div class="section__links">
+            <a href="https://claude.ai/artifact/W6GbMrW4cFonQV2qnPxKoa">Build plan &nearr;</a>
+            <a href="https://claude.ai/artifact/Y1Wdp55hbM3QqLgFsK52An">3D simulator &nearr;</a>
+          </div>
+        </div>
+
+        <!-- PARAGRAPH 3: HARDWARE BUILD CONTEXT -->
+        <p>
+
+          The only problem with the web app was that I don't always have my phone with me when making coffee. I like to leave my phone in my bedroom for the first hour or two of each day to have distraction free time to read the Bible and pray.
+        </p>
+
+        <p>
+            I had heard of others building neat gadgets out of ESP-32s and wondered if I could make something that could live next to my coffee station and help me keep time without needing another device. I ran this idea by Claude and it helped me validate it with a 3D animation of what the final timer could look like. After a few back and forths, I had a full parts list and wiring diagram for the hardware.
+        </p>
+
+        <p>
+            This project was my first attempt at something hardware related and I enjoyed the challenge of building something outside of a computer screen. It taught me how to use a breadboard with a Raspberry Pi Pico and how to debug faulty wiring.
+        </p>
+
+        <p>
+            Once all the parts came in, it took only a couple hours to get a first prototype working. After testing it out, I wanted to fit the whole device in a 3D printed case. I have no 3D modeling experience, so I prompted Claude to build the model based on the parts I had gotten. I sent the step files it created to a friend with a 3D printer and got the box within a couple days. After rewiring the entire device with shorter wires and debugging some poor connections, I had the final device working and "installed" in the 3D printed box.
+        </p>
+
+        <!-- VIDEO SLOT: Replace .video-placeholder with your <video> element later -->
+        <div class="video-frame">
+          <!--
+          <video controls playsinline preload="metadata" poster="images/timer-poster.jpg">
+            <source src="videos/finished-timer.mp4" type="video/mp4">
+          </video>
+          -->
+          <div class="video-placeholder" role="img" aria-label="Placeholder for video of the finished hardware timer">
+            <div class="video-placeholder__play" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M6.5 4.2a1 1 0 0 1 1.52-.85l8.3 5.05a1 1 0 0 1 0 1.7l-8.3 5.05A1 1 0 0 1 6.5 14.3V4.2z"/>
+              </svg>
+            </div>
+            <div class="video-placeholder__title">Finished timer video</div>
+            <div class="video-placeholder__hint">16:9 video slot · swap in &lt;video&gt; later</div>
+          </div>
+        </div>
+
+        <h3 class="parts__title">Parts</h3>
+        <ul class="parts">
+          <li>
+            <a href="https://www.pishop.us/product/raspberry-pi-pico-2w-with-header/">
+              <span class="parts__name">Pico 2 WH</span>
+              <span class="parts__meta">Microcontroller</span>
+              <span class="parts__shop">PiShop &nearr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.amazon.com/dp/B07BHHV844">
+              <span class="parts__name">1.3&Prime; I2C OLED</span>
+              <span class="parts__meta">Display</span>
+              <span class="parts__shop">Amazon &nearr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.amazon.com/dp/B0D949DPR1">
+              <span class="parts__name">KY-040 encoder</span>
+              <span class="parts__meta">Knob and button</span>
+              <span class="parts__shop">Amazon &nearr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.amazon.com/dp/B0DHGP95K4">
+              <span class="parts__name">Passive buzzer</span>
+              <span class="parts__meta">Sound</span>
+              <span class="parts__shop">Amazon &nearr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.amazon.com/dp/B09VKYLYN7">
+              <span class="parts__name">Breadboard kit</span>
+              <span class="parts__meta">Prototyping</span>
+              <span class="parts__shop">Amazon &nearr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.amazon.com/dp/B0BTT31CBC">
+              <span class="parts__name">10 cm wires</span>
+              <span class="parts__meta">Wiring</span>
+              <span class="parts__shop">Amazon &nearr;</span>
+            </a>
+          </li>
+        </ul>
+
+        <details class="wiring">
+          <summary>Breadboard wiring diagram</summary>
+          <div class="wiring__body">
+            <img src="images/wiring.png" width="1280" height="978" alt="Breadboard wiring diagram connecting Raspberry Pi Pico 2 W to OLED, rotary encoder, and buzzer" loading="lazy">
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>AeroPress Brew Timer · MIT License</span>
+      <a href="https://github.com/rebridge/aeropress-recipe-timer">rebridge/aeropress-recipe-timer</a>
+    </footer>
+
+  </div>
+</body>
+</html>

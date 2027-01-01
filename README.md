@@ -3,7 +3,7 @@
 [![CI](https://github.com/rebridge/aeropress-recipe-timer/actions/workflows/ci.yml/badge.svg)](https://github.com/rebridge/aeropress-recipe-timer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**▶ Try it: [rebridge.github.io/aeropress-recipe-timer](https://rebridge.github.io/aeropress-recipe-timer/)** (best on a phone; add it to your home screen)
+**▶ Try it: [rebridge.github.io/aeropress-recipe-timer/app](https://rebridge.github.io/aeropress-recipe-timer/app/)** (best on a phone; add it to your home screen)
 
 A glanceable brew timer for James Hoffmann's **Ultimate AeroPress** recipe, in two editions:
 
