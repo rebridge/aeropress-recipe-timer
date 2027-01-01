@@ -6,7 +6,7 @@
   <title>AeroPress Brew Timer — Project Overview</title>
   <meta name="description" content="A glanceable AeroPress brew timer — first as a phone-first web app, then as a Raspberry Pi Pico 2 W hardware timer.">
   <meta name="theme-color" content="#1c120d">
-  <link rel="icon" href="../public/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="app/icon.svg" type="image/svg+xml">
   <style>
     /* ---------- Palette: matches the web app (espresso dark / latte light) ---------- */
     :root {
@@ -370,24 +370,58 @@
       color: var(--ink-mute);
     }
 
-    /* ---------- Compact Spec Bar & Wiring Disclosure ---------- */
-    .specs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    /* ---------- Parts List & Wiring Disclosure ---------- */
+    .parts__title {
+      margin: 28px 0 12px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: 20px;
+    }
+
+    .parts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
       list-style: none;
       margin: 0 0 18px;
       padding: 0;
     }
 
-    .specs li {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink-soft);
-      padding: 5px 10px;
-      border-radius: 8px;
+    .parts a {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
       background: var(--card);
       border: 1px solid var(--line);
+      text-decoration: none;
+      line-height: 1.4;
+      transition: border-color 0.2s;
+    }
+
+    .parts a:hover {
+      border-color: var(--accent);
+      opacity: 1;
+    }
+
+    .parts__name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .parts__meta {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .parts__shop {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
     }
 
     .wiring {
@@ -450,6 +484,7 @@
     @media (max-width: 540px) {
       .shots { padding: 14px; }
       .shots__grid { gap: 12px; }
+      .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .section__head { flex-direction: column; gap: 6px; }
     }
   </style>
@@ -477,9 +512,9 @@
       <p class="hero__sub">Web app &amp; Raspberry Pi Pico 2 W counter timer</p>
 
       <nav class="links" aria-label="Project links">
-        <a class="pill pill--primary" href="https://rebridge.github.io/aeropress-recipe-timer/">Try the web app &rarr;</a>
-        <a class="pill" href="https://rebridge.github.io/aeropress-recipe-timer/hardware/build-plan-phase1.html">Build plan</a>
-        <a class="pill" href="https://rebridge.github.io/aeropress-recipe-timer/hardware/simulator.html">3D simulator</a>
+        <a class="pill pill--primary" href="https://rebridge.github.io/aeropress-recipe-timer/app/">Try the web app &rarr;</a>
+        <a class="pill" href="https://claude.ai/artifact/W6GbMrW4cFonQV2qnPxKoa">Build plan</a>
+        <a class="pill" href="https://claude.ai/artifact/Y1Wdp55hbM3QqLgFsK52An">3D simulator</a>
         <a class="pill" href="https://github.com/rebridge/aeropress-recipe-timer">GitHub</a>
       </nav>
     </header>
@@ -501,18 +536,17 @@
             <h2>The Web App</h2>
           </div>
           <div class="section__links">
-            <a href="https://rebridge.github.io/aeropress-recipe-timer/">Live demo &nearr;</a>
+            <a href="https://rebridge.github.io/aeropress-recipe-timer/app/">Live demo &nearr;</a>
           </div>
         </div>
 
         <!-- PARAGRAPH 2: WEB APP CONTEXT -->
         <p>
-          <span">The Web App</span>
           I started by creating a small web app that ran a single timer with different phases. I pointed Claude to the recipe I follow and it created the timer. I hosted the web app on my tailnet for easy access from my phone.
         </p>
 
         <p>
-            The web app is also hosted on this github pages site. Click here to try it yourself: LINK>
+            The web app is also hosted on this github pages site. <a href="https://rebridge.github.io/aeropress-recipe-timer/app/">Click here to try it yourself</a>.
         </p>
 
         <figure class="shots">
@@ -539,8 +573,8 @@
             <h2>The Hardware Timer</h2>
           </div>
           <div class="section__links">
-            <a href="https://rebridge.github.io/aeropress-recipe-timer/hardware/build-plan-phase1.html">Build plan &nearr;</a>
-            <a href="https://rebridge.github.io/aeropress-recipe-timer/hardware/simulator.html">3D simulator &nearr;</a>
+            <a href="https://claude.ai/artifact/W6GbMrW4cFonQV2qnPxKoa">Build plan &nearr;</a>
+            <a href="https://claude.ai/artifact/Y1Wdp55hbM3QqLgFsK52An">3D simulator &nearr;</a>
           </div>
         </div>
 
@@ -551,7 +585,7 @@
         </p>
 
         <p>
-            I had heard of others building neat gadgets out of ESP-32s and wondered if I could make something that could live next to my coffee station and help me keep time without needed another device. I ran this idea by Claude and it helped me validate it with a 3D animation of what the final timer could look like. After a few back and forths, I had a full parts list and wiring diagram for the hardware.
+            I had heard of others building neat gadgets out of ESP-32s and wondered if I could make something that could live next to my coffee station and help me keep time without needing another device. I ran this idea by Claude and it helped me validate it with a 3D animation of what the final timer could look like. After a few back and forths, I had a full parts list and wiring diagram for the hardware.
         </p>
 
         <p>
@@ -559,7 +593,7 @@
         </p>
 
         <p>
-            Once all the parts came in, it took only a couple hours to get a first prototype working. After testing it out, I wanted to fit the whole device in a 3D printed case. I have no 3D modeling experience, so I prompted Claude to build the model based on the parts I had gotten. I sent the step files it created to a friend with a 3D printer and got the box within a couple days. After rewiring the entire device with shorter wires and debugging some poor connections, I had the final deivce working and "installed" in the 3D printed box.
+            Once all the parts came in, it took only a couple hours to get a first prototype working. After testing it out, I wanted to fit the whole device in a 3D printed case. I have no 3D modeling experience, so I prompted Claude to build the model based on the parts I had gotten. I sent the step files it created to a friend with a 3D printer and got the box within a couple days. After rewiring the entire device with shorter wires and debugging some poor connections, I had the final device working and "installed" in the 3D printed box.
         </p>
 
         <!-- VIDEO SLOT: Replace .video-placeholder with your <video> element later -->
@@ -580,13 +614,50 @@
           </div>
         </div>
 
-        <ul class="specs" aria-label="Hardware parts">
-          <li>Pico 2 WH - https://www.pishop.us/product/raspberry-pi-pico-2w-with-header/</li>
-          <li>1.3&Prime; I2C OLED - https://www.amazon.com/dp/B07BHHV844?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1</li>
-          <li>KY-040 Encoder - https://www.amazon.com/dp/B0D949DPR1?ref=ppx_yo2ov_dt_b_fed_asin_title</li>
-          <li>Passive Buzzer - https://www.amazon.com/dp/B0DHGP95K4?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1</li>
-          <li>Breadboard Kit - https://www.amazon.com/dp/B09VKYLYN7?ref=ppx_yo2ov_dt_b_fed_asin_title</li>
-          <li>10cm Wires - https://www.amazon.com/dp/B0BTT31CBC?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1</li>
+        <h3 class="parts__title">Parts</h3>
+        <ul class="parts">
+          <li>
+            <a href="https://www.pishop.us/product/raspberry-pi-pico-2w-with-header/">
+              <span class="parts__name">Pico 2 WH</span>
+              <span class="parts__meta">Microcontroller</span>
+              <span class="parts__shop">PiShop &nearr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.amazon.com/dp/B07BHHV844">
+              <span class="parts__name">1.3&Prime; I2C OLED</span>
+              <span class="parts__meta">Display</span>
+              <span class="parts__shop">Amazon &nearr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.amazon.com/dp/B0D949DPR1">
+              <span class="parts__name">KY-040 encoder</span>
+              <span class="parts__meta">Knob and button</span>
+              <span class="parts__shop">Amazon &nearr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.amazon.com/dp/B0DHGP95K4">
+              <span class="parts__name">Passive buzzer</span>
+              <span class="parts__meta">Sound</span>
+              <span class="parts__shop">Amazon &nearr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.amazon.com/dp/B09VKYLYN7">
+              <span class="parts__name">Breadboard kit</span>
+              <span class="parts__meta">Prototyping</span>
+              <span class="parts__shop">Amazon &nearr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.amazon.com/dp/B0BTT31CBC">
+              <span class="parts__name">10 cm wires</span>
+              <span class="parts__meta">Wiring</span>
+              <span class="parts__shop">Amazon &nearr;</span>
+            </a>
+          </li>
         </ul>
 
         <details class="wiring">
